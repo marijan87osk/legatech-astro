@@ -104,7 +104,7 @@ if [[ ! -f "$release_dir/legatech-release-$release_id.txt" || "$(< "$release_dir
 fi
 php -r '
   $design = json_decode(file_get_contents($argv[1]), true);
-  if (!is_array($design) || ($design["design"] ?? "") !== "approved-expressive-plum-pistachio" || ($design["publicAddressApproved"] ?? false) !== true || ($design["debugMode"] ?? true) !== false || ($design["mailMode"] ?? "") !== "smtp") { fwrite(STDERR, "Unapproved or non-production redesign artifact.\n"); exit(1); }
+  if (!is_array($design) || ($design["design"] ?? "") !== "approved-dot-matrix-coral" || ($design["publicAddressApproved"] ?? false) !== true || ($design["debugMode"] ?? true) !== false || ($design["mailMode"] ?? "") !== "smtp") { fwrite(STDERR, "Unapproved or non-production redesign artifact.\n"); exit(1); }
   if (version_compare(PHP_VERSION, "8.1", "<") || !extension_loaded("openssl") || !extension_loaded("mbstring")) { fwrite(STDERR, "Production PHP requirements are not met.\n"); exit(1); }
   $config = dirname($argv[2]) . "/private/legatech-contact.php";
   if (!is_file($config) || !is_readable($config)) { fwrite(STDERR, "Private SMTP configuration is unavailable.\n"); exit(1); }
