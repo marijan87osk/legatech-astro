@@ -282,6 +282,37 @@ for (const [name, key] of [["usluga-cijena.ts","pitanjaCijena"],["usluga-seo.ts"
   ok(`seo.ts: ${Object.keys(zapisi).length} ruta + ${Object.keys(clanci).length} članaka, sve slike na mjestu`);
 }
 
+// 9c. .htaccess mora stajati u public/, jer samo publicDir dolazi u dist/.
+// Prava datoteka je jednom bila commitana u korijen, gdje ne radi ništa, dok je
+// public/ zadržao staru kraću verziju. Deploy bi pao na smoke testovima.
+{
+  const pub = path.join(root, "public/.htaccess");
+  if (!fs.existsSync(pub)) bad("nema public/.htaccess — bez njega nestaju preusmjeravanja, 410 i zaštitne glave");
+  else {
+    const src = fs.readFileSync(pub, "utf8");
+    const nuzno = [
+      ["ErrorDocument 404", "404 stranica"],
+      ["ErrorDocument 410", "410 Gone"],
+      ["naslovna", "preusmjeravanje /naslovna/"],
+      ["o-meni", "preusmjeravanje /o-meni/"],
+      ["izrada-web-trgovine", "preusmjeravanje /izrada-web-trgovine/"],
+      ["seo-optimizacija/", "preusmjeravanje /seo-optimizacija/"],
+      ["robots-xml-sitemap", "410 za /robots-xml-sitemap/"],
+      ["Strict-Transport-Security", "HSTS"],
+      ["X-Content-Type-Options", "nosniff"],
+      ["X-Frame-Options", "X-Frame-Options"],
+      ["Referrer-Policy", "Referrer-Policy"],
+      ["Permissions-Policy", "Permissions-Policy"],
+      ["!^legatech\\.hr$", "kanonsko ime domaćina u jednom skoku"],
+    ];
+    for (const [igla, ime] of nuzno)
+      if (!src.includes(igla)) bad(`public/.htaccess: nema ${ime} (${igla})`);
+    ok(`public/.htaccess: svih ${nuzno.length} pravila s produkcije na mjestu`);
+  }
+  if (fs.existsSync(path.join(root, ".htaccess")))
+    bad(".htaccess u korijenu projekta ne dolazi u dist/ — pripada u public/");
+}
+
 // 10. ZAMIJENITI audit
 for (const full of [...astroFiles(pagesDir), ...astroFiles(compDir),
                     ...fs.readdirSync(dataDir).filter((f) => f.endsWith(".ts")).map((f) => path.join(dataDir, f))]) {

@@ -46,8 +46,10 @@ node tools/verify-seo.mjs         # same, against a built dist/ (run after npm r
 pages or dialog CSS. It verifies: every `src/data/*.ts` imports; every internal href
 resolves to a real route; sitemap/route parity; all 41 blog articles and their 325
 internal links; package, case-study and FAQ shapes; that contact details live only in
-`site.ts`; that no `ZAMIJENITI` markers remain; and that dialog CSS is `[open]`-scoped
-(see Decisions).
+`site.ts`; that every route and article has a `seo.ts` record with an image that
+exists; that titles use only `-`; that `public/.htaccess` still carries all 13
+production rules; that no `ZAMIJENITI` markers remain; and that dialog CSS is
+`[open]`-scoped (see Decisions).
 
 ---
 
@@ -201,6 +203,16 @@ had and which would be silently lost on deploy:
   404 instead of Apache's 403.
 - Security headers: `nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`,
   HSTS for a year.
+
+**It must live in `public/`, not the repo root.** Only `publicDir` is copied into
+`dist/`, so a root-level `.htaccess` does nothing. That happened: the file rebuilt
+from production was committed to the root in `4b9d63c` while `public/.htaccess` kept
+the original short version, and nothing noticed — the build asserts only that
+`dist/.htaccess` exists, which the short one satisfied. A deploy would have shipped
+a site with no legacy redirects, no 410 and no security headers, and then failed its
+own `/o-meni/` and `/robots-xml-sitemap/` smoke tests and rolled back. `check.mjs`
+now fails if any of the 13 production rules is missing from `public/.htaccess`, or if
+an `.htaccess` appears in the repo root. Both guards were verified by breaking them.
 
 **One rule was deliberately changed.** Production marks `/_next/static/` immutable for a
 year, which is safe because Next fingerprints those filenames. This site serves
