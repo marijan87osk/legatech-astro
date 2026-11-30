@@ -120,7 +120,10 @@ fflush($handle);
 flock($handle, LOCK_UN);
 fclose($handle);
 
+$shortForm = ($payload['form'] ?? null) === 'short';
 $values = [
+    'phone' => $shortForm ? clean_line($payload['phone'] ?? '') : '',
+    'deadline' => $shortForm ? clean_line($payload['deadline'] ?? '') : '',
     'name' => clean_line($payload['name'] ?? ''),
     'email' => clean_line($payload['email'] ?? ''),
     'company' => clean_line($payload['company'] ?? ''),
@@ -133,11 +136,40 @@ $services = ['Izrada web stranica', 'SEO optimizacija', 'Izrada web trgovina', '
 $budgets = ['Do 1.000 €', '1.000 € - 2.500 €', '2.500 € - 5.000 €', 'Više od 5.000 €', 'Nisam siguran'];
 $errors = [];
 if (string_length($values['name']) < 2 || string_length($values['name']) > 100) $errors['name'] = 'Unesite ime i prezime.';
-if (string_length($values['email']) > 190 || !filter_var($values['email'], FILTER_VALIDATE_EMAIL)) $errors['email'] = 'Unesite ispravnu e-mail adresu.';
+if (!$shortForm || $values['email'] !== '') {
+    if (string_length($values['email']) > 190 || !filter_var($values['email'], FILTER_VALIDATE_EMAIL)) {
+        $errors['email'] = 'Unesite ispravnu e-mail adresu.';
+    }
+}
 if (string_length($values['company']) > 150) $errors['company'] = 'Naziv poslovanja je predug.';
-if (!in_array($values['service'], $services, true)) $errors['service'] = 'Odaberite jednu od ponuđenih usluga.';
-if (!in_array($values['budget'], $budgets, true)) $errors['budget'] = 'Odaberite jedan od ponuđenih raspona.';
-if (string_length($values['description']) < 20 || string_length($values['description']) > 4000) $errors['description'] = 'Opis treba sadržavati između 20 i 4.000 znakova.';
+$descriptionLength = string_length($values['description']);
+if ($shortForm) {
+    $phone = $values['phone'];
+    if ($phone !== '' || $values['email'] === '') {
+        $digits = preg_replace('/\D/', '', $phone);
+        if (string_length($phone) > 50 || !preg_match('~^\+?[\d(). /-]+$~D', $phone)
+            || !preg_match('/^\d{8,15}$/D', $digits)) {
+            $errors['phone'] = 'Unesite ispravan broj mobitela ili e-mail adresu.';
+        }
+    }
+
+    $selectedServices = $payload['services'] ?? [];
+    if (!is_array($selectedServices) || array_filter(
+        $selectedServices, static fn ($service) => !in_array($service, $services, true)
+    ) !== []) {
+        $errors['service'] = 'Odaberite ponuđene usluge.';
+    } else {
+        $values['service'] = $selectedServices === [] ? 'Nisam siguran' : implode(', ', array_unique($selectedServices));
+    }
+
+    $values['budget'] = 'Nije navedeno';
+    if (string_length($values['deadline']) > 200) $errors['deadline'] = 'Rok može sadržavati najviše 200 znakova.';
+    if ($descriptionLength > 4000) $errors['description'] = 'Opis može sadržavati najviše 4.000 znakova.';
+} else {
+    if (!in_array($values['service'], $services, true)) $errors['service'] = 'Odaberite jednu od ponuđenih usluga.';
+    if (!in_array($values['budget'], $budgets, true)) $errors['budget'] = 'Odaberite jedan od ponuđenih raspona.';
+    if ($descriptionLength < 20 || $descriptionLength > 4000) $errors['description'] = 'Opis treba sadržavati između 20 i 4.000 znakova.';
+}
 if ($errors !== []) respond(422, ['ok' => false, 'message' => 'Provjerite označena polja.', 'errors' => $errors]);
 
 $autoload = __DIR__ . '/vendor/autoload.php';
@@ -163,18 +195,25 @@ try {
     $mail->Timeout = 15;
     $mail->setFrom((string) $config['from_email'], (string) $config['from_name']);
     $mail->addAddress((string) $config['recipient_email']);
-    $mail->addReplyTo($values['email'], $values['name']);
+    if ($values['email'] !== '') $mail->addReplyTo($values['email'], $values['name']);
+    $email = $values['email'] ?: 'Nije navedeno';
+    $phoneHtml = $values['phone'] === '' ? '' : '<p><strong>Mobitel:</strong> ' . $escape($values['phone']) . '</p>';
+    $phoneText = $values['phone'] === '' ? '' : "\nMobitel: {$values['phone']}";
+    $deadlineHtml = $values['deadline'] === '' ? '' : '<p><strong>Rok:</strong> ' . $escape($values['deadline']) . '</p>';
+    $deadlineText = $values['deadline'] === '' ? '' : "\nRok: {$values['deadline']}";
     $mail->Subject = 'Novi upit: ' . $values['service'] . ' - ' . $values['name'];
     $mail->isHTML(true);
     $mail->Body = '<h1>Novi upit s legatech.hr</h1>'
         . '<p><strong>Ime:</strong> ' . $escape($values['name']) . '</p>'
-        . '<p><strong>E-mail:</strong> ' . $escape($values['email']) . '</p>'
+        . '<p><strong>E-mail:</strong> ' . $escape($email) . '</p>'
+        . $phoneHtml
         . '<p><strong>Tvrtka ili obrt:</strong> ' . $escape($values['company'] ?: 'Nije navedeno') . '</p>'
         . '<p><strong>Usluga:</strong> ' . $escape($values['service']) . '</p>'
         . '<p><strong>Budžet:</strong> ' . $escape($values['budget']) . '</p>'
+        . $deadlineHtml
         . '<p><strong>Opis:</strong><br>' . nl2br($escape($values['description'])) . '</p>'
         . '<p><small>Identifikator upita: ' . $requestId . '</small></p>';
-    $mail->AltBody = "Novi upit s legatech.hr\n\nIme: {$values['name']}\nE-mail: {$values['email']}\nTvrtka ili obrt: " . ($values['company'] ?: 'Nije navedeno') . "\nUsluga: {$values['service']}\nBudžet: {$values['budget']}\n\nOpis:\n{$values['description']}\n\nIdentifikator: {$requestId}";
+    $mail->AltBody = "Novi upit s legatech.hr\n\nIme: {$values['name']}\nE-mail: {$email}{$phoneText}\nTvrtka ili obrt: " . ($values['company'] ?: 'Nije navedeno') . "\nUsluga: {$values['service']}\nBudžet: {$values['budget']}{$deadlineText}\n\nOpis:\n{$values['description']}\n\nIdentifikator: {$requestId}";
     if (!$mail->send()) throw new Exception('SMTP slanje nije potvrđeno.');
 } catch (Exception $error) {
     error_log('Legatech kontakt [' . $requestId . ']: SMTP slanje nije uspjelo: ' . $error->getMessage());

@@ -313,6 +313,15 @@ for (const [name, key] of [["usluga-cijena.ts","pitanjaCijena"],["usluga-seo.ts"
     bad(".htaccess u korijenu projekta ne dolazi u dist/ — pripada u public/");
 }
 
+// Kontaktni obrasci moraju slati na isti PHP endpoint.
+for (const full of [...astroFiles(pagesDir), ...astroFiles(compDir)]) {
+  const src = fs.readFileSync(full, "utf8");
+  for (const [form] of src.matchAll(/<form\b[^>]*\bdata-form\b[^>]*>/g)) {
+    if (!form.includes('action="/api/contact.php"'))
+      bad(path.basename(full) + ": obrazac mora slati na /api/contact.php");
+  }
+}
+
 // 10. ZAMIJENITI audit
 for (const full of [...astroFiles(pagesDir), ...astroFiles(compDir),
                     ...fs.readdirSync(dataDir).filter((f) => f.endsWith(".ts")).map((f) => path.join(dataDir, f))]) {

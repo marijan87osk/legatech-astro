@@ -2,19 +2,23 @@
 import { site } from "../data/site";
 import Ikona from "./Ikona.astro";
 
-const usluge = ["Nova web stranica", "Web shop", "SEO", "Održavanje"];
-const oznake = ["Nova stranica", "Web shop", "SEO", "Održavanje"];
+const usluge = [
+  { vrijednost: "Izrada web stranica", oznaka: "Nova stranica" },
+  { vrijednost: "Izrada web trgovina", oznaka: "Web shop" },
+  { vrijednost: "SEO optimizacija", oznaka: "SEO" },
+  { vrijednost: "Održavanje web stranica", oznaka: "Održavanje" },
+];
 ---
 <section class="contact" id="kontakt" aria-labelledby="kontakt-naslov">
   <canvas class="contact__field" data-field aria-hidden="true"></canvas>
   <div class="contact__card" id="upit">
     <h2 id="kontakt-naslov">Recite što trebate. <em>Ostalo je moj posao.</em></h2>
     <p class="term__cmd mono" aria-hidden="true"><span class="term__dollar">$</span> novi-upit<span class="caret"></span></p>
-    <form class="form" action="/kontakt.php" method="post" novalidate data-form aria-label="Obrazac za upit">
+    <form class="form" action="/api/contact.php" method="post" novalidate data-form data-form-short aria-label="Obrazac za upit">
       <fieldset class="chips">
         <legend class="mono"><span class="q" aria-hidden="true">?</span> što trebate</legend>
-        {usluge.map((u, i) => (
-          <label class="chip"><input type="checkbox" name="usluga[]" value={u} /><span>{oznake[i]}</span></label>
+        {usluge.map(({ vrijednost, oznaka }) => (
+          <label class="chip"><input type="checkbox" name="usluga[]" value={vrijednost} /><span>{oznaka}</span></label>
         ))}
       </fieldset>
       <div class="prompt">

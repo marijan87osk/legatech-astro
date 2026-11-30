@@ -1363,6 +1363,7 @@
   if (form) {
     // Endpoint odbija obrazac poslan brže od 1,5 s, kao zaštitu od botova.
     const otvorenU = Date.now();
+    const kratki = form.hasAttribute("data-form-short");
     const status = form.querySelector("[data-status]");
     const button = form.querySelector('button[type="submit"]');
     const label = button.querySelector("[data-label]");
@@ -1374,7 +1375,9 @@
       if (err) err.hidden = ok;
     };
     const nameOk = (v) => v.trim().length > 1;
-    const contactOk = (v) => /@.+\./.test(v) || v.replace(/\D/g, "").length >= 8;
+    const emailOk = (v) => /@.+\./.test(v);
+    const telefonOk = (v) => /^\+?[\d(). /-]+$/.test(v) && /^\d{8,15}$/.test(v.replace(/\D/g, ""));
+    const contactOk = (v) => emailOk(v) || (kratki && telefonOk(v));
     const validate = () => {
       const a = nameOk(fields.ime.value), b = contactOk(fields.kontakt.value.trim());
       markField(fields.ime, a); markField(fields.kontakt, b);
@@ -1394,9 +1397,20 @@
         const polje = (n) => { const el = form.elements.namedItem(n); return el ? String(el.value || "").trim() : ""; };
         const paket = polje("paket");
         const opis = polje("poruka");
-        const tijelo = {
+        const kontakt = polje("kontakt");
+        const tijelo = kratki ? {
+          form: "short",
           name: polje("ime"),
-          email: polje("kontakt"),
+          email: emailOk(kontakt) ? kontakt : "",
+          phone: telefonOk(kontakt) ? kontakt : "",
+          services: new FormData(form).getAll("usluga[]"),
+          deadline: polje("rok"),
+          description: opis,
+          website: polje("web"),
+          formStartedAt: otvorenU,
+        } : {
+          name: polje("ime"),
+          email: kontakt,
           company: polje("tvrtka"),
           service: polje("usluga"),
           budget: polje("budzet"),
