@@ -152,7 +152,14 @@ jobs:
           EOF
             chmod 700 "$RUNNER_TEMP/legatech-ssh/askpass"
             eval "$(ssh-agent -s -a "$RUNNER_TEMP/legatech-ssh/agent.sock")" >/dev/null
-            SSH_ASKPASS="$RUNNER_TEMP/legatech-ssh/askpass" SSH_ASKPASS_REQUIRE=force DISPLAY=:0 ssh-add "$RUNNER_TEMP/legatech-ssh/key" >/dev/null
+            # stdin na /dev/null i vremensko ograničenje: s pogrešnom lozinkom
+            # ssh-add inače čeka unos s terminala i posao visi do isteka.
+            if ! SSH_ASKPASS="$RUNNER_TEMP/legatech-ssh/askpass" SSH_ASKPASS_REQUIRE=force DISPLAY=:0 \
+                 timeout 30 ssh-add "$RUNNER_TEMP/legatech-ssh/key" </dev/null >/dev/null 2>"$RUNNER_TEMP/legatech-ssh/err"; then
+              echo "::error::ssh-add nije otključao ključ. Provjerite SITEGROUND_SSH_PRIVATE_KEY i SITEGROUND_SSH_KEY_PASSPHRASE."
+              sed -e 's/[A-Za-z0-9+/=]\{20,\}/[redigirano]/g' "$RUNNER_TEMP/legatech-ssh/err" >&2 || true
+              exit 1
+            fi
             printf 'SSH_AUTH_SOCK=%s\nSSH_AGENT_PID=%s\n' "$SSH_AUTH_SOCK" "$SSH_AGENT_PID" >> "$GITHUB_ENV"
           fi
           {
