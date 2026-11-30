@@ -196,73 +196,76 @@ jobs:
           scp -F "$RUNNER_TEMP/legatech-ssh/config" release/legatech-site.tar.gz release/deploy-siteground.sh "legatech-target:$remote_dir/"
           ssh -F "$RUNNER_TEMP/legatech-ssh/config" legatech-target "cd \"\$HOME\" && bash '$remote_dir/deploy-siteground.sh' '$remote_dir/legatech-site.tar.gz' '$SITEGROUND_DEPLOY_PATH' '$RELEASE_ID' '$DEPLOY_TARGET'"
 
+      # Provjere se izvode NA poslužitelju, ne na trkaču. SiteGroundov rub
+      # dočekuje GitHubovu adresu CAPTCHA izazovom (HTTP 202, zaglavlje
+      # sg-captcha), pa izvana nije moguće pročitati stranicu — zbog toga se
+      # objava vraćala iako je instalacija bila uredna. Zahtjev s vlastitog
+      # poslužitelja prolazi bez izazova.
       - name: Smoke-test the deployed site
         shell: bash
         run: |
           set -euo pipefail
-          # Provjera mora reći što je dobila. Tiha provjera pod set -e ne govori
-          # ništa, a svaki neuspjeh ovdje znači povrat na prethodno izdanje.
-          dijagnostika() {
-            echo "::group::Dijagnostika: $1"
-            curl -s -o /tmp/probe.body -D /tmp/probe.head -w 'status=%{http_code} vrijeme=%{time_total}s velicina=%{size_download}\n' \
-              --max-time 20 --location "$1" || echo "curl nije uspio"
-            echo "--- zaglavlja:"; sed -e 's/^/    /' /tmp/probe.head | head -20 || true
-            echo "--- prvih 300 znakova tijela:"; head -c 300 /tmp/probe.body | sed -e 's/^/    /' || true
-            echo ""; echo "::endgroup::"
+          ssh -F "$RUNNER_TEMP/legatech-ssh/config" legatech-target bash -s -- \
+            "$SITEGROUND_SITE_URL" "$RELEASE_ID" <<'EOS'
+          set -u
+          url="$1"; rid="$2"
+          command -v curl >/dev/null || { echo "nema curl na poslužitelju" >&2; exit 1; }
+          get()  { curl -s --max-time 25 --location --header 'Cache-Control: no-cache' "$@"; }
+          cb=0
+          code() { cb=$((cb+1)); get -o /dev/null -w '%{http_code}' "$url$1?cb=$cb"; }
+
+          greske=0
+          provjeri() {
+            if [ "$2" = "$3" ]; then printf '  ✓ %-32s %s\n' "$1" "$2"
+            else printf '  ✗ %-32s dobiveno %s, očekivano %s\n' "$1" "$2" "$3"; greske=$((greske+1)); fi
           }
 
+          # 1. Oznaka izdanja dokazuje da je objavljeno upravo ovo izdanje.
           released=false
-          for attempt in $(seq 1 18); do
-            marker=$(curl --silent --show-error --location --max-time 20 --header 'Cache-Control: no-cache' "$SITEGROUND_SITE_URL/legatech-release-$RELEASE_ID.txt?probe=$attempt" || true)
-            if [[ "$marker" == "$RELEASE_ID" ]]; then
-              released=true
-              break
-            fi
+          for a in $(seq 1 18); do
+            m="$(get "$url/legatech-release-$rid.txt?probe=$a")"
+            [ "$m" = "$rid" ] && { released=true; break; }
             sleep 10
           done
-          if [[ "$released" != true ]]; then
-            echo "::error::Oznaka izdanja se nije pojavila na $SITEGROUND_SITE_URL nakon 18 pokušaja."
-            dijagnostika "$SITEGROUND_SITE_URL/legatech-release-$RELEASE_ID.txt"
-            dijagnostika "$SITEGROUND_SITE_URL/"
-            dijagnostika "$SITEGROUND_SITE_URL/styles.css"
+          if [ "$released" != true ]; then
+            echo "  ✗ oznaka izdanja se nije pojavila nakon 18 pokušaja" >&2
+            get -o /tmp/sm.body -D /tmp/sm.head -w '    status=%{http_code}\n' \
+              "$url/legatech-release-$rid.txt" >&2 || true
+            sed 's/^/    /' /tmp/sm.head | head -15 >&2 || true
+            head -c 300 /tmp/sm.body | sed 's/^/    /' >&2 || true; echo >&2
+            exit 1
           fi
-          test "$released" = true
+          printf '  ✓ %-32s %s\n' "oznaka izdanja" "$rid"
 
-          homepage_status=000
-          for attempt in $(seq 1 8); do
-            homepage_status=$(curl --silent --show-error --location --max-time 30 --output /dev/null --write-out '%{http_code}' "$SITEGROUND_SITE_URL/?probe=$attempt" || true)
-            [[ "$homepage_status" == 200 ]] && break
-            sleep 5
+          # 2. Stranice koje moraju raditi.
+          provjeri "naslovnica"            "$(code /)"                             200
+          provjeri "/blog/"                "$(code /blog/)"                        200
+          provjeri "/sitemap.xml"          "$(code /sitemap.xml)"                  200
+          provjeri "nepostojeća -> 404"    "$(code /ova-stranica-ne-postoji-xyz/)" 404
+
+          # 3. PHP se mora izvršavati; statični izvor bi ovdje pao.
+          body="$(get "$url/api/contact.php?cb=kontakt")"
+          st="$(code /api/contact.php)"
+          if [ "$st" = 405 ] && printf '%s' "$body" | grep -Eq '"ok"[[:space:]]*:[[:space:]]*false'; then
+            printf '  ✓ %-32s %s\n' "/api/contact.php (JSON)" "$st"
+          else
+            printf '  ✗ %-32s status %s, tijelo: %s\n' "/api/contact.php" "$st" "$(printf '%s' "$body" | head -c 120)"
+            greske=$((greske+1))
+          fi
+
+          # 4. Preusmjeravanja i 410 postoje samo u .htaccessu, pa bi se tiho
+          #    izgubili da ih objava pregazi.
+          provjeri "/robots-xml-sitemap/ -> 410" "$(code /robots-xml-sitemap/)" 410
+          for par in "/o-meni/|/o-nama/" "/izrada-web-stranica-osijek/|/izrada-web-stranica-cijena/"; do
+            od="${par%%|*}"; na="${par##*|}"
+            r="$(get -o /dev/null -w '%{http_code} %{redirect_url}' "$url$od")"
+            case "$r" in "301 "*"$na") printf '  ✓ %-32s %s\n' "$od -> $na" "301" ;;
+                         *) printf '  ✗ %-32s %s\n' "$od -> $na" "$r"; greske=$((greske+1)) ;; esac
           done
-          test "$homepage_status" = 200
 
-          # PHP se mora izvršavati; statični poslužitelj koji vraća izvorni kod pada ovdje.
-          response_file=$(mktemp)
-          trap 'rm -f "$response_file"' EXIT
-          contact_verified=false
-          for attempt in $(seq 1 8); do
-            status=$(curl --silent --show-error --location --max-time 30 --output "$response_file" --write-out '%{http_code}' "$SITEGROUND_SITE_URL/api/contact.php?probe=$attempt" || true)
-            if [[ "$status" == 405 ]] && jq -e '.ok == false' "$response_file" >/dev/null 2>&1; then
-              contact_verified=true
-              break
-            fi
-            sleep 5
-          done
-          test "$contact_verified" = true
-
-          # Blog, sitemap i 404 stranica moraju raditi na pravom poslužitelju.
-          test "$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$SITEGROUND_SITE_URL/blog/")" = 200
-          test "$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$SITEGROUND_SITE_URL/sitemap.xml")" = 200
-          test "$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$SITEGROUND_SITE_URL/ova-stranica-ne-postoji-xyz/")" = 404
-          # Ukinuta stranica mora trajno voditi na uslugu izrade.
-          redirect=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 30 "$SITEGROUND_SITE_URL/izrada-web-stranica-osijek/")
-          [[ "$redirect" == "301 "*"/izrada-web-stranica-cijena/" ]]
-          # Preusmjeravanja iz WordPress razdoblja postoje samo u .htaccessu,
-          # pa bi se tiho izgubila da ih objava pregazi.
-          legacy=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 30 "$SITEGROUND_SITE_URL/o-meni/")
-          [[ "$legacy" == "301 "*"/o-nama/" ]]
-          gone=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$SITEGROUND_SITE_URL/robots-xml-sitemap/")
-          test "$gone" = 410
+          [ "$greske" -eq 0 ] || { echo "  $greske provjera nije prošla" >&2; exit 1; }
+          echo "  sve provjere prošle"
+          EOS
 
       - name: Restore previous site if smoke test fails
         if: ${{ failure() && steps.site_deploy.outcome == 'success' }}
