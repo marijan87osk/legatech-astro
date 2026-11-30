@@ -200,6 +200,17 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          # Provjera mora reći što je dobila. Tiha provjera pod set -e ne govori
+          # ništa, a svaki neuspjeh ovdje znači povrat na prethodno izdanje.
+          dijagnostika() {
+            echo "::group::Dijagnostika: $1"
+            curl -s -o /tmp/probe.body -D /tmp/probe.head -w 'status=%{http_code} vrijeme=%{time_total}s velicina=%{size_download}\n' \
+              --max-time 20 --location "$1" || echo "curl nije uspio"
+            echo "--- zaglavlja:"; sed -e 's/^/    /' /tmp/probe.head | head -20 || true
+            echo "--- prvih 300 znakova tijela:"; head -c 300 /tmp/probe.body | sed -e 's/^/    /' || true
+            echo ""; echo "::endgroup::"
+          }
+
           released=false
           for attempt in $(seq 1 18); do
             marker=$(curl --silent --show-error --location --max-time 20 --header 'Cache-Control: no-cache' "$SITEGROUND_SITE_URL/legatech-release-$RELEASE_ID.txt?probe=$attempt" || true)
@@ -209,6 +220,12 @@ jobs:
             fi
             sleep 10
           done
+          if [[ "$released" != true ]]; then
+            echo "::error::Oznaka izdanja se nije pojavila na $SITEGROUND_SITE_URL nakon 18 pokušaja."
+            dijagnostika "$SITEGROUND_SITE_URL/legatech-release-$RELEASE_ID.txt"
+            dijagnostika "$SITEGROUND_SITE_URL/"
+            dijagnostika "$SITEGROUND_SITE_URL/styles.css"
+          fi
           test "$released" = true
 
           homepage_status=000
