@@ -179,8 +179,11 @@ jobs:
             echo "✓ putanja je kanonska — deploy je prihvaća"
           else
             echo "✗ putanja NIJE kanonska, deploy je odbija"
-            echo "   postavljeno: $(maskiraj "$put")"
-            echo "   kanonski:    $(maskiraj "$rp")"
+            echo "   postavljeno: $(maskiraj "$put")  [${#put} znakova]"
+            echo "   kanonski:    $(maskiraj "$rp")  [${#rp} znakova]"
+            # Razlikuju se samo u imenu home direktorija, koje je maskirano.
+            echo "   home postavljeno: *** [$(echo "$put" | cut -d/ -f3 | wc -c | tr -d " ") znakova]"
+            echo "   home kanonski:    *** [$(echo "$rp"  | cut -d/ -f3 | wc -c | tr -d " ") znakova]"
             echo "   -> postavite SITEGROUND_DEPLOY_PATH na kanonski oblik"
           fi
           if [ -L "$put" ]; then echo "   napomena: sam public_html je symlink"; fi
