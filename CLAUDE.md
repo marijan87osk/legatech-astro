@@ -152,8 +152,15 @@ Two checks compare against it and **both run in CI**:
 
 What changed, and why — these are the only intended differences:
 
-- **Title separator is `-`, not `|`.** Production uses ` - ` on all 60 titles. The
-  Astro site had drifted to ` | `; that would have rewritten every search snippet.
+- **Titles use `-` only — never `|`, never `–`/`—`.** Production uses ` - ` on all
+  60 titles; the Astro site had drifted to ` | `, which would have rewritten every
+  search snippet. Production *also* puts an en dash inside the four service titles
+  (`Izrada web stranica – cijena od 500 €`); on the owner's instruction those are
+  plain hyphens here, so the four service pages read
+  `Izrada web stranica - cijena od 500 € - Legatech`. `check.mjs` fails on `|` or
+  either dash in `naslov`, `naslovMeta` or `ogNaslov`, and both SEO checks normalise
+  the snapshot's title fields before comparing (titles only — `og:image:alt` keeps
+  production's em dash).
 - **`primaryImageOfPage` is dropped** (12 pages). Production points it at
   `/assets/projects/*.webp` photos this site does not have — the graphics are drawn
   in canvas. Schema pointing at a 404 is a liability, not a gain.

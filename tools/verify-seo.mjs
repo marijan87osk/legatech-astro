@@ -29,6 +29,11 @@ const ITEMLIST_REDOSLIJED_SLOBODAN = new Set(["/blog/"]);
 // To je greška na produkciji; autor je Marijan Malčić.
 const AUTOR_ISPRAVLJEN = new Set(["/blog/sto-je-keyword-difficulty/"]);
 
+// Naslovi: produkcija na stranicama usluga ima povlaku "–", ovdje je crtica "-"
+// (odluka vlasnika). Normalizira se samo u naslovnim poljima, ne u opisima slika.
+const NASLOVNA_POLJA = ["title", "og:title", "twitter:title"];
+const crtica = (v) => (typeof v === "string" ? v.replace(/[\u2013\u2014]/g, "-") : v);
+
 const dekod = (s) => s
   .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&apos;/g, "'")
   .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
@@ -74,13 +79,16 @@ for (const [u, L] of Object.entries(live)) {
   const N = citaj(file);
   provjereno++;
 
-  if (N.title !== L.title) greska(u, `<title>\n       produkcija: ${L.title}\n       nova:       ${N.title}`);
+  const Ltitle = crtica(L.title);
+  if (N.title !== Ltitle) greska(u, `<title>\n       produkcija: ${Ltitle}\n       nova:       ${N.title}`);
   if (N.canonical !== `https://legatech.hr${u}`) greska(u, `canonical: ${N.canonical}`);
 
-  const kljucevi = new Set([...Object.keys(L.meta), ...Object.keys(N.meta)]);
+  const Lmeta = { ...L.meta };
+  for (const k of NASLOVNA_POLJA) if (Lmeta[k] !== undefined) Lmeta[k] = crtica(Lmeta[k]);
+  const kljucevi = new Set([...Object.keys(Lmeta), ...Object.keys(N.meta)]);
   for (const k of kljucevi) {
     if (k === "viewport" || NAMJERNO[k]) continue;
-    if (L.meta[k] !== N.meta[k]) greska(u, `meta ${k}\n       produkcija: ${L.meta[k]}\n       nova:       ${N.meta[k]}`);
+    if (Lmeta[k] !== N.meta[k]) greska(u, `meta ${k}\n       produkcija: ${Lmeta[k]}\n       nova:       ${N.meta[k]}`);
   }
 
   // Shema: po čvoru (@type + @id), redoslijed nije bitan
@@ -88,7 +96,7 @@ for (const [u, L] of Object.entries(live)) {
     const a = L.ld.find((n) => n["@type"] === "Article");
     if (a) a.author = { ...a.author, name: "Marijan Malčić" };
   }
-  const lm = new Map(L.ld.map((n) => [kljuc(n), ocisti(n)]));
+  const lm = new Map(L.ld.map((n) => [kljuc(n), ocisti(n.name ? { ...n, name: crtica(n.name) } : n)]));
   const nm = new Map(N.ld.map((n) => [kljuc(n), ocisti(n)]));
   for (const k of new Set([...lm.keys(), ...nm.keys()])) {
     const a = lm.get(k), b = nm.get(k);
@@ -111,6 +119,7 @@ for (const [u, L] of Object.entries(live)) {
 console.log(`\nprovjereno ${provjereno} adresa prema snimci produkcije`);
 for (const [k, v] of Object.entries(NAMJERNO)) console.log(`  namjerna razlika: ${k} — ${v}`);
 console.log(`  namjerna razlika: primaryImageOfPage — izostavljen, nema tih slika na ovoj stranici`);
+console.log(`  namjerna razlika: povlaka "–" u naslovima usluga zamijenjena crticom "-"`);
 console.log(`  namjerna razlika: autor "blogger" na /blog/sto-je-keyword-difficulty/ ispravljen`);
 console.log(`  namjerna razlika: redoslijed ItemLista na /blog/ (istaknuti članak je uklonjen)`);
 console.log(greske ? `\n${greske} RAZLIKA` : "\nSEO JEDNAK PRODUKCIJI");

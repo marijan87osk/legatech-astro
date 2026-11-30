@@ -3,6 +3,10 @@
 // živoj stranici — 60 indeksiranih adresa ovisi o njima. Ne prepisivati ih.
 // Provjeravaju tools/check.mjs, tools/check-seo-izracun.mjs i tools/verify-seo.mjs.
 //
+// U naslovima se koristi samo crtica "-". Produkcija na stranicama usluga ima
+// povlaku "–" ("Izrada web stranica – cijena od 500 €"); ovdje je zamijenjena
+// crticom na zahtjev vlasnika. Okomita crta "|" ne ide u naslov nikada.
+//
 // Nije preslikano: primaryImageOfPage. Na produkciji pokazuje na fotografije
 // projekata (/assets/projects/*.webp) kojih na ovoj stranici nema — grafike su
 // crtane u canvasu. Shema koja pokazuje na nepostojeću sliku je šteta, ne korist.
@@ -39,7 +43,7 @@ export const seo = {
     ],
   },
   "/izrada-web-stranica-cijena/": {
-    "naslov": "Izrada web stranica – cijena od 500 € - Legatech",
+    "naslov": "Izrada web stranica - cijena od 500 € - Legatech",
     "opis": "Profesionalna izrada web stranica za obrte i tvrtke. Paketi od 500 €, responzivan dizajn, SEO temelji, analitika i podrška nakon objave.",
     "slika": "izrada-web-stranica-cijena.png",
     "slikaOpis": "Izrada web stranica – cijena i paketi — Legatech",
@@ -67,7 +71,7 @@ export const seo = {
     },
   },
   "/izrada-web-trgovina/": {
-    "naslov": "Izrada web trgovina – WooCommerce od 1.500 € - Legatech",
+    "naslov": "Izrada web trgovina - WooCommerce od 1.500 € - Legatech",
     "opis": "Izrada WooCommerce web trgovina s preglednim katalogom, jednostavnom kupnjom, sigurnim plaćanjem i SEO temeljima. Projekti od 1.500 €.",
     "slika": "izrada-web-trgovina.png",
     "slikaOpis": "Izrada web trgovina koje kupcima olakšavaju kupnju. — Legatech",
@@ -117,7 +121,7 @@ export const seo = {
     ],
   },
   "/odrzavanje-web-stranica/": {
-    "naslov": "Održavanje web stranica – od 35 € mjesečno - Legatech",
+    "naslov": "Održavanje web stranica - od 35 € mjesečno - Legatech",
     "opis": "Redovito WordPress održavanje, backup, sigurnosne provjere, ažuriranja i tehnička podrška. Paketi održavanja od 35 € mjesečno.",
     "slika": "odrzavanje-web-stranica.png",
     "slikaOpis": "Održavanje web stranica koje ostaju sigurne, ažurne i dostupne. — Legatech",
@@ -258,7 +262,7 @@ export const seo = {
     ],
   },
   "/seo-optimizacija-cijena/": {
-    "naslov": "SEO optimizacija – od 290 € mjesečno - Legatech",
+    "naslov": "SEO optimizacija - od 290 € mjesečno - Legatech",
     "opis": "SEO optimizacija za tvrtke i obrte - tehnički SEO, sadržaj, lokalni SEO, ključne riječi i mjerenje rezultata. Paketi od 290 € mjesečno.",
     "slika": "seo-optimizacija-cijena.png",
     "slikaOpis": "SEO optimizacija – cijena i paketi — Legatech",

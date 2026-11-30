@@ -260,9 +260,16 @@ for (const [name, key] of [["usluga-cijena.ts","pitanjaCijena"],["usluga-seo.ts"
   if (!fs.existsSync(path.join(root, "public/assets/legatech-brand/legatech-icon.png")))
     bad("nema public/assets/legatech-brand/legatech-icon.png (Organization.logo u shemi)");
 
-  // Naslovi na produkciji koriste razdjelnik " - ". Pipe bi promijenio 60 naslova u pretrazi.
-  for (const [k, z] of Object.entries(zapisi)) {
-    if (z.naslov.includes("|")) bad(`seo.ts ${k}: naslov koristi "|", produkcija koristi " - "`);
+  // U naslovima ide samo crtica "-": nikad okomita crta "|" ni povlaka "–"/"—".
+  // Odluka vlasnika; produkcija na stranicama usluga ima povlaku. Vidi CLAUDE.md.
+  const naslovKljucevi = ["naslov", "naslovMeta", "ogNaslov"];
+  for (const [k, z] of [...Object.entries(zapisi), ...Object.entries(clanci)]) {
+    for (const nk of naslovKljucevi) {
+      const v = z[nk];
+      if (typeof v !== "string") continue;
+      if (v.includes("|")) bad(`seo.ts ${k}: ${nk} koristi "|", dopuštena je samo crtica "-"`);
+      if (/[\u2013\u2014]/.test(v)) bad(`seo.ts ${k}: ${nk} koristi povlaku, dopuštena je samo crtica "-"`);
+    }
   }
 
   // Stranice ne smiju same postavljati naslov — jedino mjesto istine je seo.ts.

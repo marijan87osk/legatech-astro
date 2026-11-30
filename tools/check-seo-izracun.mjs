@@ -58,6 +58,11 @@ const popisProjekti = studije.map((s) => `/projekti/${s.slug}/`);
 // "blogger" (WordPress korisničko ime), što je greška. Autor je Marijan Malčić.
 const AUTOR_ISPRAVLJEN = new Set(["/blog/sto-je-keyword-difficulty/"]);
 
+// Naslovi: produkcija na stranicama usluga ima povlaku "–", ovdje je crtica "-"
+// (odluka vlasnika). Normalizira se samo u naslovnim poljima, ne u opisima slika.
+const NASLOVNA_POLJA = ["title", "og:title", "twitter:title"];
+const crtica = (v) => (typeof v === "string" ? v.replace(/[\u2013\u2014]/g, "-") : v);
+
 let greske = 0;
 const greska = (u, m) => { greske++; console.log(`FAIL ${u}\n     ${m}`); };
 
@@ -88,8 +93,10 @@ for (const [u, L] of Object.entries(live)) {
   let r;
   try { r = izracun(Astro); } catch (e) { greska(u, `izračun pukao: ${e.message}`); continue; }
 
-  if (r.naslov !== L.title) greska(u, `naslov\n       produkcija: ${L.title}\n       nova:       ${r.naslov}`);
-  const m = L.meta;
+  const Ltitle = crtica(L.title);
+  if (r.naslov !== Ltitle) greska(u, `naslov\n       produkcija: ${Ltitle}\n       nova:       ${r.naslov}`);
+  const m = { ...L.meta };
+  for (const k of NASLOVNA_POLJA) if (k !== "title" && m[k] !== undefined) m[k] = crtica(m[k]);
   const par = [["opis", r.opis, m.description], ["og:title", r.ogNaslov, m["og:title"]],
     ["og:description", r.ogOpis, m["og:description"]], ["og:image", r.slika, m["og:image"]],
     ["og:image:alt", r.slikaOpis, m["og:image:alt"]], ["robots", r.robots, m.robots]];
@@ -108,7 +115,7 @@ for (const [u, L] of Object.entries(live)) {
         ? Object.fromEntries(Object.keys(v).sort().filter((k) => !IZUZ.has(k)).map((k) => [k, ocisti(v[k])]))
         : v);
   const kl = (n) => `${n["@type"]}|${n["@id"] ?? ""}`;
-  const lm = new Map(L.ld.map((n) => [kl(n), ocisti(n)]));
+  const lm = new Map(L.ld.map((n) => [kl(n), ocisti(n.name ? { ...n, name: crtica(n.name) } : n)]));
   const nm = new Map(r.graf.map((n) => [kl(n), ocisti(n)]));
   for (const k of new Set([...lm.keys(), ...nm.keys()])) {
     const a = lm.get(k), b = nm.get(k);
@@ -127,6 +134,7 @@ for (const [u, L] of Object.entries(live)) {
   }
 }
 console.log(`\n${Object.keys(live).length} adresa provjereno kroz pravi frontmatter Osnova.astro`);
+console.log("  namjerna razlika: povlaka \"–\" u naslovima usluga zamijenjena crticom \"-\"");
 console.log("  namjerna razlika: autor \"blogger\" na /blog/sto-je-keyword-difficulty/ ispravljen u Marijan Malčić");
 console.log("  namjerna razlika: primaryImageOfPage izostavljen (nema tih slika na ovoj stranici)");
 console.log("  namjerna razlika: redoslijed ItemLista na /blog/ (istaknuti članak je uklonjen)");
