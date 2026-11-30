@@ -236,10 +236,12 @@ jobs:
           host="$(printf '%s' "$url" | sed -E 's#^https?://##')"
           command -v curl >/dev/null || { echo "✗ nema curl na poslužitelju"; exit 1; }
 
-          # -k jer certifikat ne odgovara adresi 127.0.0.1; ovo je zahtjev
-          # poslužitelja samom sebi, promet ne izlazi van.
-          lokalno() { curl -s -k --max-time 20 --resolve "$host:443:127.0.0.1" --resolve "$host:80:127.0.0.1" "$@"; }
-          stat_lok() { lokalno -o /dev/null -w '%{http_code}' "$url$1"; }
+          # Apache nije dostupan preko 127.0.0.1 na ovom postavu (curl vraća 000),
+          # ali SiteGroundov rub ne izaziva CAPTCHA-om zahtjev s vlastitog
+          # poslužitelja. Zato idemo javnom adresom, uz razbijanje keša.
+          cb=0
+          lokalno() { curl -s --max-time 20 --header 'Cache-Control: no-cache' "$@"; }
+          stat_lok() { cb=$((cb+1)); lokalno -o /dev/null -w '%{http_code}' "$url$1?cb=$cb"; }
 
           greske=0
           provjeri() {
