@@ -196,6 +196,20 @@ jobs:
           test -f "$roditelj/private/legatech-contact.php" \
             && echo "✓ private/legatech-contact.php na mjestu" \
             || echo "✗ private/legatech-contact.php NE postoji (kontakt obrazac bi vraćao grešku)"
+          # Je li to doista korijen koji posluzuje legatech.hr? Samo imena datoteka.
+          echo "--- sadrzaj public_html (prvih 20):"
+          ls -A "$put" | head -20 | sed 's/^/     /'
+          echo "--- tragovi stare stranice:"
+          for n in index.html legatech-design.json .legatech-manifest wp-content wp-includes; do
+            if [ -e "$put/$n" ]; then echo "     ima  $n"; else echo "     nema $n"; fi
+          done
+          ls "$put"/home-expressive*.css >/dev/null 2>&1 \
+            && echo "     ima  home-expressive*.css (CSS zive stranice)" \
+            || echo "     nema home-expressive*.css"
+          if [ -f "$put/index.html" ]; then
+            echo "--- naslov iz index.html u tom direktoriju:"
+            grep -o '<title>[^<]*</title>' "$put/index.html" | head -1 | sed 's/^/     /'
+          fi
           if test -f "$roditelj/.legatech-environment"; then
             echo "✓ .legatech-environment: $(tr -d '\r\n' < "$roditelj/.legatech-environment")"
           else
