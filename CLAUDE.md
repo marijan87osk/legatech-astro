@@ -340,6 +340,19 @@ generic failure, so "description too short" reaches the visitor.
   tests the release marker, homepage, `/api/contact.php` returning `405` JSON, `/blog/`,
   `/sitemap.xml`, a real `404`, and the Osijek `301`. **Any failure rolls back.**
 
+**Smoke tests run on the server, not on the runner.** SiteGround's Anti-Bot answers
+GitHub runner IPs with a CAPTCHA challenge — `HTTP 202`, header `sg-captcha: challenge`,
+and a redirect stub instead of content, for every URL including static files. The smoke
+test therefore could not read the site, failed its first check and rolled back a
+perfectly good release twice before this was diagnosed. The same requests issued *from
+the server* are not challenged, so the checks go over SSH. `curl --resolve` to
+`127.0.0.1` does **not** work here (returns `000`); the public URL from the server does.
+
+Two traps when editing those checks: `curl --location` makes a redirect test report the
+final `200` instead of the `301`, so redirect probes use a separate no-follow helper;
+and `SSH_AUTH_SOCK` must be written to `$GITHUB_ENV`, or a later step gets
+`Permission denied (publickey)` with a perfectly good key.
+
 **`.github/workflows/test-ssh.yml` checks the connection without deploying.** Manual
 `workflow_dispatch`, read-only — it never uploads and never writes on the server. It
 separates the failure modes that matter: secrets missing or malformed; key unreadable
@@ -376,6 +389,10 @@ reintroduce the WordPress sync.
 - **`.htaccess` does survive the build** into `dist/` (verified). If Apache config is
   changed, re-verify: without it the 404 page, every legacy redirect and the canonical
   host rule are all gone.
+- **The deploy path must be the canonical one.** `SITEGROUND_DEPLOY_PATH` is
+  `/home/customer/www/legatech.hr/public_html`. `/home/<account>` is a symlink to
+  `/home/customer`, and the deploy script refuses any path containing a symlink, so the
+  account-named form fails with "Cilj mora biti postojeći stvarni public_html".
 - **Production `public_html` still holds WordPress leftovers** — `wp-content/`,
   `wp-includes/`, plus a stray `homepage-concept/` and `Default.html`. The deploy script
   only removes files listed in its own `.legatech-manifest`, so these survive every
@@ -416,7 +433,11 @@ Remaining:
       is nothing to conflict with.
 - [x] **`private/legatech-contact.php` and `.legatech-environment` both verified present**
       next to the production `public_html`.
-- [ ] Optional at cutover: remove `wp-content/`, `wp-includes/`, `homepage-concept/` and
-      `Default.html` from `public_html` (see Gotchas).
-- [ ] Run the workflow manually from `main`, then send one real enquiry through the live
-      form and confirm the email arrives.
+- [x] **Deployed to production** (run 46443960689). All smoke tests passed, no rollback.
+      Verified from a browser: new `styles.css`, production titles preserved,
+      `twitter:*` present, per-page social cards served, JSON-LD matching production,
+      canonical non-www, 60 sitemap URLs, every page 200.
+- [ ] Optional: remove `wp-content/`, `wp-includes/`, `homepage-concept/` and
+      `Default.html` from `public_html` (see Gotchas), plus the leftover
+      `~/legatech-deploy/incoming/*` from the failed attempts.
+- [ ] Send one real enquiry through the live form and confirm the email arrives.
