@@ -217,6 +217,62 @@ jobs:
           fi
           EOS
 
+      # 4. Isti HTTP testovi koje radi deploy, ali pokrenuti NA poslužitelju i
+      # usmjereni na 127.0.0.1. Tako idu izravno na Apache i ne prolaze kroz
+      # SiteGroundov rub, koji GitHubovu adresu dočekuje s CAPTCHA izazovom.
+      # Ovo je i dalje samo čitanje: nijedan zahtjev ništa ne mijenja.
+      - name: 4. HTTP provjere s poslužitelja
+        shell: bash
+        env:
+          SITE_URL: https://legatech.hr
+        run: |
+          set -uo pipefail
+          timeout 150 ssh -F "$RUNNER_TEMP/ssh/config" legatech-target bash -s -- "$SITE_URL" <<'EOS' | sed 's/^/  /'
+          set -u
+          url="$1"
+          host="$(printf '%s' "$url" | sed -E 's#^https?://##')"
+          command -v curl >/dev/null || { echo "✗ nema curl na poslužitelju"; exit 1; }
+
+          # -k jer certifikat ne odgovara adresi 127.0.0.1; ovo je zahtjev
+          # poslužitelja samom sebi, promet ne izlazi van.
+          lokalno() { curl -s -k --max-time 20 --resolve "$host:443:127.0.0.1" --resolve "$host:80:127.0.0.1" "$@"; }
+          stat_lok() { lokalno -o /dev/null -w '%{http_code}' "$url$1"; }
+
+          greske=0
+          provjeri() {
+            if [ "$2" = "$3" ]; then printf '✓ %-34s %s\n' "$1" "$2"
+            else printf '✗ %-34s dobiveno %s, očekivano %s\n' "$1" "$2" "$3"; greske=$((greske+1)); fi
+          }
+
+          echo "--- izravno na Apache (zaobilazi SiteGroundov rub):"
+          provjeri "naslovnica"        "$(stat_lok /)"                            200
+          provjeri "/blog/"            "$(stat_lok /blog/)"                       200
+          provjeri "/sitemap.xml"      "$(stat_lok /sitemap.xml)"                 200
+          provjeri "/robots.txt"       "$(stat_lok /robots.txt)"                  200
+          provjeri "nepostojeća -> 404" "$(stat_lok /ova-stranica-ne-postoji-xyz/)" 404
+          provjeri "/api/contact.php"  "$(stat_lok /api/contact.php)"             405
+          provjeri "/robots-xml-sitemap/ -> 410" "$(stat_lok /robots-xml-sitemap/)" 410
+
+          r="$(lokalno -o /dev/null -w '%{http_code} %{redirect_url}' "$url/o-meni/")"
+          case "$r" in "301 "*"/o-nama/") printf '✓ %-34s %s\n' "/o-meni/ -> /o-nama/" "$r" ;;
+                       *) printf '✗ %-34s %s\n' "/o-meni/ -> /o-nama/" "$r"; greske=$((greske+1)) ;; esac
+          r="$(lokalno -o /dev/null -w '%{http_code} %{redirect_url}' "$url/izrada-web-stranica-osijek/")"
+          case "$r" in "301 "*"/izrada-web-stranica-cijena/") printf '✓ %-34s %s\n' "osijek -> cijena" "$r" ;;
+                       *) printf '✗ %-34s %s\n' "osijek -> cijena" "$r"; greske=$((greske+1)) ;; esac
+
+          # Za usporedbu: isti zahtjev kroz rub. Ako ovdje stigne sg-captcha,
+          # potvrđeno je zašto provjera s GitHubova trkača ne vidi stranicu.
+          echo "--- kroz SiteGroundov rub, radi usporedbe:"
+          hdr="$(curl -s -I --max-time 20 "$url/" | tr -d '\r')"
+          printf '  status: %s\n' "$(printf '%s' "$hdr" | head -1)"
+          printf '%s' "$hdr" | grep -i '^sg-captcha' >/dev/null \
+            && echo "  sg-captcha: izazov i za sam poslužitelj" \
+            || echo "  bez sg-captcha izazova"
+
+          echo "--- ukupno: $greske grešaka"
+          exit 0
+          EOS
+
       - name: Rezultat
         if: success()
         run: |
