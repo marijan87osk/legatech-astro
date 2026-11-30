@@ -35,7 +35,8 @@ a real business.
 
 ```bash
 npm run dev            # local dev server
-npm run build          # -> dist/   MUST run on Windows, see Gotchas
+npm run build          # -> dist/   locally MUST run on Windows, see Gotchas
+                       # (CI builds it fine on ubuntu — npm ci installs Linux rollup)
 node tools/check.mjs   # project integrity suite; exits non-zero on failure
 ```
 
@@ -56,8 +57,12 @@ src/
   components/  presentational .astro, no data fetching
   layouts/     Osnova.astro (base: head, JSON-LD, consent), Clanak.astro (blog post)
   pages/       routes; blog/*.md are the 41 articles
-public/        styles.css, main.js, fonts, kontakt.php, .htaccess, robots.txt, og.png
+public/        styles.css, main.js, fonts, .htaccess, robots.txt, og.png
+  api/         contact.php (SMTP endpoint; vendor/ installed by CI, gitignored)
+server/        contact/ — composer.json + contact-config.example.php
+scripts/       deploy-siteground.sh, create-deploy-release.mjs
 tools/         check.mjs
+.github/       workflows/deploy.yml
 ```
 
 - **`src/data/site.ts` is the single source of truth** for navigation, contact details,
@@ -171,59 +176,67 @@ nothing in output and were kept as potentially reusable. Safe to delete if wante
 
 ---
 
-## Existing production setup (`marijan87osk/legatech-web`)
+## Contact form and deployment (ported from `legatech-web`)
 
-The site currently serving `legatech.hr` has infrastructure this repo does not. Verified
-against the live host, not just read from the repo.
+`legatech.hr` currently runs the static export of
+[`marijan87osk/legatech-web`](https://github.com/marijan87osk/legatech-web). Its contact
+endpoint and deployment pipeline were ported here rather than rebuilt.
 
-### Contact endpoint — already live and configured
+### Contact endpoint
 
-`GET https://legatech.hr/api/contact.php` returns `405` with
-`{"ok":false,"message":"Dopušteno je samo slanje obrasca."}` — the running code from that
-repo. It is a PHPMailer/SMTP endpoint whose secrets live in `private/legatech-contact.php`,
-**outside** `public_html`, holding the SMTP password, `rate_limit_salt`, `allowed_origins`
-and `recipient_email`. It enforces POST-only, an `Origin` allowlist, a JSON content type,
-a size cap, a `website` honeypot and a 10-minute rate limit.
+The form posts to **`/api/contact.php`** — a PHPMailer/SMTP endpoint already live and
+configured on the server. Its secrets stay in `private/legatech-contact.php` **outside**
+`public_html` (SMTP password, `rate_limit_salt`, `allowed_origins`, `recipient_email`);
+that file is **not** deployed and must keep existing. `public/kontakt.php`, which used PHP
+`mail()`, was removed — it is in git history if ever needed.
 
-This repo's `public/kontakt.php` is a simpler PHP `mail()` script sending from
-`web@legatech.hr`. **Prefer the live endpoint**: its credentials already work on the
-server, which removes the need for a new mailbox and for `mail()` to be deliverable.
+The endpoint is strict. All of this is enforced server-side and was verified by running it
+locally against the real file:
 
-To switch, in `public/main.js` the form `fetch` must send **JSON, not `FormData`**
-(the endpoint answers `415` otherwise), with English keys:
+- **JSON only.** `FormData` is rejected with `415`. `main.js` sends `JSON.stringify`.
+- **English keys**: `name, email, company, service, budget, description, website` (honeypot).
+  `main.js` maps the Croatian field names. `paket` has no counterpart and is prepended to
+  `description` as `[paket: …]`.
+- **`formStartedAt`** — epoch ms of when the form appeared. Submissions faster than 1.5 s
+  or older than 24 h get `400`. `main.js` captures it on init.
+- **`service` and `budget` must match an enum byte-for-byte.** The budget ranges use a
+  plain hyphen `-` (U+002D), **not** an en dash. An en dash in `src/data/kontakt.ts`
+  silently `422`s two of the five options — this happened and was caught by testing.
+  If you edit `budzeti` or `usluge`, re-check them against the arrays in `contact.php`.
+- Also enforced: valid email, name 2–100, description 20–4000, `Origin` allowlist,
+  5 submissions per 10 minutes per IP.
 
-| form field (`Upit.astro`) | endpoint key |
-|---|---|
-| `ime` | `name` |
-| `kontakt` | `email` |
-| `tvrtka` | `company` |
-| `usluga` | `service` |
-| `budzet` | `budget` |
-| `poruka` | `description` |
-| `web` (honeypot) | `website` |
+A `422` returns `errors` keyed by field; `main.js` surfaces the first one rather than a
+generic failure, so "description too short" reaches the visitor.
 
-`paket` has no counterpart — fold it into `description` or `service`. The response shape
-(`{ok, sent, message}`) already matches what `main.js` expects. Deploying it also requires
-shipping `public/api/contact.php` and `public/api/vendor/` (Composer, PHPMailer ^6.10).
+### Deployment
 
-### Deployment — reusable
+`.github/workflows/deploy.yml` with `scripts/deploy-siteground.sh`:
 
-`.github/workflows/deploy.yml` plus `scripts/deploy-siteground.sh` build, verify, package a
-release, upload over SSH, and install it server-side with a manifest, backup and automatic
-rollback on a failed smoke test. The server script is build-tool agnostic — it takes an
-archive and a `public_html` path — so it ports to this repo with the output directory
-changed from `out/` to `dist/`. Deployment needs a GitHub `production` environment with
-`SITEGROUND_SSH_*`, `SITEGROUND_KNOWN_HOSTS` and `SITEGROUND_DEPLOY_PATH`, and a
-`.legatech-environment` marker next to `public_html`.
+- **Push to `main` builds and verifies only — it never deploys.** Production runs solely
+  from a manual **workflow_dispatch**.
+- Build job: `npm ci`, Composer installs PHPMailer into `public/api/vendor/`, `php -l`,
+  `node tools/check.mjs`, `npm run build`, then asserts the export has `404.html`,
+  `.htaccess`, `sitemap.xml`, `api/contact.php`, `api/vendor/autoload.php`, no `www.legatech`
+  anywhere, ≥61 HTML files and exactly 41 blog directories.
+- Deploy job: `production` environment, verifies artifact checksums and every SSH setting,
+  uploads over verified SSH, installs server-side with a manifest and backup, then smoke-
+  tests the release marker, homepage, `/api/contact.php` returning `405` JSON, `/blog/`,
+  `/sitemap.xml`, a real `404`, and the Osijek `301`. **Any failure rolls back.**
 
-### Blog publishing — this repo drops it
+Requires a GitHub `production` environment with `SITEGROUND_SSH_HOST`, `_PORT`, `_USER`,
+`_PRIVATE_KEY`, `_KEY_PASSPHRASE` (if the key is encrypted), `SITEGROUND_KNOWN_HOSTS`,
+`SITEGROUND_DEPLOY_PATH` (absolute, ending `/public_html`), plus repository variable
+`SITEGROUND_SITE_URL=https://legatech.hr`. Server-side there must already be
+`private/legatech-contact.php` and a `.legatech-environment` file containing `production`,
+both next to `public_html`.
 
-The live pipeline syncs posts from WordPress (`scripts/sync-wordpress-blog.mjs`) and, with
-`LEGATECH_AUTO_PUBLISH=true`, publishing a WordPress post triggers a build and deploy.
+### Blog publishing
 
-**This repo has no such pipeline.** The 41 posts are static markdown. After cutover a new
-article means adding a `.md` file and rebuilding. That is a deliberate trade — simpler, but
-it ends publishing from WordPress. Do not treat it as an oversight.
+The old pipeline rebuilt the site when a WordPress post was published. **That is not
+ported.** The owner is building his own headless CMS; until then the 41 posts are static
+markdown and a new article means adding a `.md` file and running the deploy. Do not
+reintroduce the WordPress sync.
 
 ---
 
@@ -239,8 +252,10 @@ it ends publishing from WordPress. Do not treat it as an oversight.
   changed, re-verify: without it both the 404 page and the redirects are gone.
 - `@astrojs/compiler`'s `transform()` can validate `.astro` files without a full build —
   useful when rollup is unavailable.
-- `public/kontakt.php` builds to the domain root and the form posts to `/kontakt.php`.
-  It sends from `web@legatech.hr` to `info@legatech.hr`.
+- **The contact endpoint validates far more than the form does** — see above. Test changes
+  to `src/data/kontakt.ts` against `public/api/contact.php`, not just in the browser.
+- `public/api/vendor/` is gitignored and installed by CI. A local build produces a `dist/`
+  whose contact endpoint returns `503` until Composer has run.
 
 ---
 
@@ -250,13 +265,15 @@ Done: 41 posts migrated; all 61 live URLs preserved or 301'd; canonical host cor
 GA4 confirmed; mobile menu; accessibility pass; zero placeholder markers; build verified
 (61 HTML files, no overflow, no JS errors at 1280px and 390px).
 
+Contact endpoint and deployment pipeline are ported and verified locally.
+
 Remaining:
 
-- [ ] **Decide the contact endpoint** (see Existing production setup). Reusing the live
-      `/api/contact.php` is preferred over this repo's `public/kontakt.php`.
-- [ ] **Decide the blog publishing workflow** — the current site rebuilds from WordPress
-      automatically; this repo does not. See Existing production setup.
-- [ ] Confirm **non-www** is the primary domain in SiteGround (see Canonical host).
-- [ ] Port the deploy workflow and release to SiteGround.
-- [ ] After go-live: check `/sitemap.xml`, `/robots.txt`, a 404, and the
-      `/izrada-web-stranica-osijek/` redirect on the real host.
+- [ ] Create the GitHub `production` environment and its secrets (see Deployment), and set
+      the `SITEGROUND_SITE_URL` variable. Restrict the environment to `main`.
+- [ ] Confirm **non-www** is the primary domain in SiteGround (see Canonical host), or the
+      `.htaccess` redirect fights the server's and loops.
+- [ ] Confirm `private/legatech-contact.php` and `.legatech-environment` still sit next to
+      the production `public_html` — the deploy aborts without them.
+- [ ] Run the workflow manually from `main`, then send one real enquiry through the live
+      form and confirm the email arrives.

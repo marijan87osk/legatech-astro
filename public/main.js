@@ -1361,6 +1361,8 @@
   /* ---------- Enquiry form ---------- */
   const form = document.querySelector("[data-form]");
   if (form) {
+    // Endpoint odbija obrazac poslan brže od 1,5 s, kao zaštitu od botova.
+    const otvorenU = Date.now();
     const status = form.querySelector("[data-status]");
     const button = form.querySelector('button[type="submit"]');
     const label = button.querySelector("[data-label]");
@@ -1388,13 +1390,41 @@
       if (!validate()) return;
       button.disabled = true; label.textContent = "Šaljem…";
       try {
-        const response = await fetch(form.action, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } });
+        // /api/contact.php prima JSON s engleskim ključevima; FormData bi vratio 415.
+        const polje = (n) => { const el = form.elements.namedItem(n); return el ? String(el.value || "").trim() : ""; };
+        const paket = polje("paket");
+        const opis = polje("poruka");
+        const tijelo = {
+          name: polje("ime"),
+          email: polje("kontakt"),
+          company: polje("tvrtka"),
+          service: polje("usluga"),
+          budget: polje("budzet"),
+          // Odabrani paket nema svoje polje na endpointu, pa ide uz opis.
+          description: paket ? `[paket: ${paket}]\n\n${opis}` : opis,
+          website: polje("web"),
+          formStartedAt: otvorenU,
+        };
+        const response = await fetch(form.action, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify(tijelo),
+        });
         const data = await response.json().catch(() => ({}));
-        if (!response.ok || !data.ok) throw new Error(data.error || "send");
+        if (!response.ok || !data.ok) {
+          // Endpoint vraća poruke po polju (npr. opis kraći od 20 znakova).
+          // Korisniku je korisnije vidjeti njih nego općenitu grešku.
+          const prvaGreska = data.errors && typeof data.errors === "object"
+            ? Object.values(data.errors)[0] : null;
+          throw new Error(prvaGreska || data.message || "send");
+        }
         form.reset();
         setStatus("Upit je poslan. Javit ću vam se što prije.", "ok");
       } catch (e) {
-        setStatus("Slanje nije uspjelo. Pokušajte ponovno ili me nazovite ili mi pošaljite poruku na WhatsApp.", "error");
+        const poruka = e && e.message && e.message !== "send"
+          ? e.message
+          : "Slanje nije uspjelo. Pokušajte ponovno ili me nazovite ili mi pošaljite poruku na WhatsApp.";
+        setStatus(poruka, "error");
       } finally {
         button.disabled = false; label.textContent = "Pošalji upit";
       }

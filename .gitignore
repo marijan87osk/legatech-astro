@@ -16,3 +16,7 @@ desktop.ini
 
 # Artefakti iz Claude sesija (zip arhive i izvještaji), ne idu u repozitorij
 Claude outputs/
+
+# PHP ovisnosti kontakt endpointa (instalira ih workflow)
+public/api/vendor/
+server/contact/vendor/

@@ -46,11 +46,13 @@ export const usluge = [
   "Nisam siguran",
 ];
 
+// Vrijednosti moraju doslovno odgovarati popisu u public/api/contact.php,
+// inače endpoint odbija upit s 422. Crtica je obična (U+002D), ne en dash.
 export const budzeti = [
   "Odaberite raspon",
   "Do 1.000 €",
-  "1.000 € – 2.500 €",
-  "2.500 € – 5.000 €",
+  "1.000 € - 2.500 €",
+  "2.500 € - 5.000 €",
   "Više od 5.000 €",
   "Nisam siguran",
 ];

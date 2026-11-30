@@ -1,0 +1,240 @@
+name: Build and deploy Legatech
+
+# Push na main samo gradi i provjerava. Objava na produkciju pokreće se ručno.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: legatech-production
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      release_id: ${{ steps.release_id.outputs.release_id }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install JavaScript dependencies
+        run: npm ci
+
+      # PHPMailer mora biti u public/api/vendor prije Astro builda,
+      # jer Astro kopira public/ u dist/ doslovno.
+      - name: Install PHP mail dependencies
+        run: |
+          composer install --working-dir=server/contact --no-dev --no-interaction --prefer-dist --optimize-autoloader
+          mkdir -p public/api/vendor
+          cp -R server/contact/vendor/. public/api/vendor/
+
+      - name: Verify contact endpoint
+        run: |
+          php -l public/api/contact.php
+          test -f public/api/vendor/autoload.php
+
+      - name: Verify source
+        run: |
+          node tools/check.mjs
+          bash -n scripts/deploy-siteground.sh
+
+      - name: Build static website
+        run: npm run build
+
+      - name: Verify export
+        run: |
+          test -f dist/index.html
+          test -f dist/404.html
+          test -f dist/.htaccess
+          test -f dist/robots.txt
+          test -f dist/sitemap.xml
+          test -f dist/api/contact.php
+          test -f dist/api/vendor/autoload.php
+          # Kanonska adresa mora biti bez www-a na svim stranicama.
+          ! grep -rql "www\.legatech" dist/
+          # Očekujemo sve stranice i svih 41 članaka.
+          test "$(find dist -name '*.html' | wc -l)" -ge 61
+          test "$(find dist/blog -mindepth 1 -maxdepth 1 -type d | wc -l)" -eq 41
+
+      - name: Identify this release
+        id: release_id
+        run: |
+          release_id=$(printf '%s:%s:%s' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" | sha256sum | cut -c1-40)
+          printf 'release_id=%s\n' "$release_id" >> "$GITHUB_OUTPUT"
+          printf '%s\n' "$release_id" > "dist/legatech-release-$release_id.txt"
+
+      - name: Package verified release
+        run: |
+          mkdir -p release
+          tar -czf release/legatech-site.tar.gz -C dist .
+          cp scripts/deploy-siteground.sh release/deploy-siteground.sh
+          node scripts/create-deploy-release.mjs
+
+      - name: Upload production artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: legatech-production-${{ github.sha }}
+          path: release/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  deploy:
+    name: Deploy production
+    needs: build
+    # Nikad automatski: objavu uvijek pokreće čovjek s grane main.
+    if: ${{ github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    environment:
+      name: production
+    env:
+      DEPLOY_TARGET: production
+      RELEASE_ID: ${{ needs.build.outputs.release_id }}
+      SITEGROUND_SSH_HOST: ${{ secrets.SITEGROUND_SSH_HOST }}
+      SITEGROUND_SSH_PORT: ${{ secrets.SITEGROUND_SSH_PORT }}
+      SITEGROUND_SSH_USER: ${{ secrets.SITEGROUND_SSH_USER }}
+      SITEGROUND_SSH_PRIVATE_KEY: ${{ secrets.SITEGROUND_SSH_PRIVATE_KEY }}
+      SITEGROUND_SSH_KEY_PASSPHRASE: ${{ secrets.SITEGROUND_SSH_KEY_PASSPHRASE }}
+      SITEGROUND_KNOWN_HOSTS: ${{ secrets.SITEGROUND_KNOWN_HOSTS }}
+      SITEGROUND_DEPLOY_PATH: ${{ secrets.SITEGROUND_DEPLOY_PATH }}
+      SITEGROUND_SITE_URL: ${{ vars.SITEGROUND_SITE_URL }}
+    steps:
+      - name: Download verified release
+        uses: actions/download-artifact@v4
+        with:
+          name: legatech-production-${{ github.sha }}
+          path: release
+
+      - name: Verify release and deployment settings
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd release
+          sha256sum -c legatech-site.tar.gz.sha256 deploy-siteground.sh.sha256
+          jq -e --arg sha "$GITHUB_SHA" '.sha == $sha' release.json >/dev/null
+          [[ "$RELEASE_ID" =~ ^[a-f0-9]{40}$ ]]
+          test "$(tar -xOzf legatech-site.tar.gz "./legatech-release-$RELEASE_ID.txt")" = "$RELEASE_ID"
+          [[ "$DEPLOY_TARGET" == production ]]
+          test -n "$SITEGROUND_SSH_PRIVATE_KEY"
+          test -n "$SITEGROUND_KNOWN_HOSTS"
+          [[ "$SITEGROUND_SSH_HOST" =~ ^[A-Za-z0-9.-]+$ ]]
+          [[ "$SITEGROUND_SSH_PORT" =~ ^[0-9]{1,5}$ ]]
+          [[ "$SITEGROUND_SSH_USER" =~ ^[A-Za-z0-9._-]+$ ]]
+          [[ "$SITEGROUND_DEPLOY_PATH" =~ ^/[A-Za-z0-9._/-]+/public_html$ ]]
+          [[ "$SITEGROUND_DEPLOY_PATH" != *'/../'* && "$SITEGROUND_DEPLOY_PATH" != *'/./'* ]]
+          [[ "$SITEGROUND_SITE_URL" =~ ^https://[A-Za-z0-9.-]+$ ]]
+
+      - name: Configure verified SSH connection
+        shell: bash
+        run: |
+          set -euo pipefail
+          install -d -m 700 "$RUNNER_TEMP/legatech-ssh"
+          printf '%s\n' "$SITEGROUND_SSH_PRIVATE_KEY" > "$RUNNER_TEMP/legatech-ssh/key"
+          printf '%s\n' "$SITEGROUND_KNOWN_HOSTS" > "$RUNNER_TEMP/legatech-ssh/known_hosts"
+          chmod 600 "$RUNNER_TEMP/legatech-ssh/key" "$RUNNER_TEMP/legatech-ssh/known_hosts"
+          if [[ -n "$SITEGROUND_SSH_KEY_PASSPHRASE" ]]; then
+            cat > "$RUNNER_TEMP/legatech-ssh/askpass" <<'EOF'
+          #!/usr/bin/env bash
+          printf '%s\n' "$SITEGROUND_SSH_KEY_PASSPHRASE"
+          EOF
+            chmod 700 "$RUNNER_TEMP/legatech-ssh/askpass"
+            eval "$(ssh-agent -s -a "$RUNNER_TEMP/legatech-ssh/agent.sock")" >/dev/null
+            SSH_ASKPASS="$RUNNER_TEMP/legatech-ssh/askpass" SSH_ASKPASS_REQUIRE=force DISPLAY=:0 ssh-add "$RUNNER_TEMP/legatech-ssh/key" >/dev/null
+            printf 'SSH_AUTH_SOCK=%s\nSSH_AGENT_PID=%s\n' "$SSH_AUTH_SOCK" "$SSH_AGENT_PID" >> "$GITHUB_ENV"
+          fi
+          {
+            printf 'Host legatech-target\n'
+            printf '  HostName %s\n' "$SITEGROUND_SSH_HOST"
+            printf '  Port %s\n' "$SITEGROUND_SSH_PORT"
+            printf '  User %s\n' "$SITEGROUND_SSH_USER"
+            printf '  IdentityFile %s\n' "$RUNNER_TEMP/legatech-ssh/key"
+            printf '  UserKnownHostsFile %s\n' "$RUNNER_TEMP/legatech-ssh/known_hosts"
+            printf '  StrictHostKeyChecking yes\n  IdentitiesOnly yes\n  BatchMode yes\n'
+            printf '  ConnectTimeout 15\n  ServerAliveInterval 30\n  ServerAliveCountMax 3\n'
+          } > "$RUNNER_TEMP/legatech-ssh/config"
+          chmod 600 "$RUNNER_TEMP/legatech-ssh/config"
+
+      - name: Deploy with server-side backup
+        id: site_deploy
+        shell: bash
+        run: |
+          set -euo pipefail
+          remote_dir="legatech-deploy/incoming/$RELEASE_ID"
+          site_root="${SITEGROUND_DEPLOY_PATH%/public_html}"
+          ssh -F "$RUNNER_TEMP/legatech-ssh/config" legatech-target "cd \"\$HOME\" && test -d '$SITEGROUND_DEPLOY_PATH' && test -f '$site_root/private/legatech-contact.php' && grep -Fxq '$DEPLOY_TARGET' '$site_root/.legatech-environment' && command -v rsync >/dev/null && command -v realpath >/dev/null && command -v tar >/dev/null && mkdir -p '$remote_dir'"
+          scp -F "$RUNNER_TEMP/legatech-ssh/config" release/legatech-site.tar.gz release/deploy-siteground.sh "legatech-target:$remote_dir/"
+          ssh -F "$RUNNER_TEMP/legatech-ssh/config" legatech-target "cd \"\$HOME\" && bash '$remote_dir/deploy-siteground.sh' '$remote_dir/legatech-site.tar.gz' '$SITEGROUND_DEPLOY_PATH' '$RELEASE_ID' '$DEPLOY_TARGET'"
+
+      - name: Smoke-test the deployed site
+        shell: bash
+        run: |
+          set -euo pipefail
+          released=false
+          for attempt in $(seq 1 18); do
+            marker=$(curl --silent --show-error --location --max-time 20 --header 'Cache-Control: no-cache' "$SITEGROUND_SITE_URL/legatech-release-$RELEASE_ID.txt?probe=$attempt" || true)
+            if [[ "$marker" == "$RELEASE_ID" ]]; then
+              released=true
+              break
+            fi
+            sleep 10
+          done
+          test "$released" = true
+
+          homepage_status=000
+          for attempt in $(seq 1 8); do
+            homepage_status=$(curl --silent --show-error --location --max-time 30 --output /dev/null --write-out '%{http_code}' "$SITEGROUND_SITE_URL/?probe=$attempt" || true)
+            [[ "$homepage_status" == 200 ]] && break
+            sleep 5
+          done
+          test "$homepage_status" = 200
+
+          # PHP se mora izvršavati; statični poslužitelj koji vraća izvorni kod pada ovdje.
+          response_file=$(mktemp)
+          trap 'rm -f "$response_file"' EXIT
+          contact_verified=false
+          for attempt in $(seq 1 8); do
+            status=$(curl --silent --show-error --location --max-time 30 --output "$response_file" --write-out '%{http_code}' "$SITEGROUND_SITE_URL/api/contact.php?probe=$attempt" || true)
+            if [[ "$status" == 405 ]] && jq -e '.ok == false' "$response_file" >/dev/null 2>&1; then
+              contact_verified=true
+              break
+            fi
+            sleep 5
+          done
+          test "$contact_verified" = true
+
+          # Blog, sitemap i 404 stranica moraju raditi na pravom poslužitelju.
+          test "$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$SITEGROUND_SITE_URL/blog/")" = 200
+          test "$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$SITEGROUND_SITE_URL/sitemap.xml")" = 200
+          test "$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$SITEGROUND_SITE_URL/ova-stranica-ne-postoji-xyz/")" = 404
+          # Ukinuta stranica mora trajno voditi na uslugu izrade.
+          redirect=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 30 "$SITEGROUND_SITE_URL/izrada-web-stranica-osijek/")
+          [[ "$redirect" == "301 "*"/izrada-web-stranica-cijena/" ]]
+
+      - name: Restore previous site if smoke test fails
+        if: ${{ failure() && steps.site_deploy.outcome == 'success' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          remote_dir="legatech-deploy/incoming/$RELEASE_ID"
+          ssh -F "$RUNNER_TEMP/legatech-ssh/config" legatech-target "cd \"\$HOME\" && bash '$remote_dir/deploy-siteground.sh' --rollback '$SITEGROUND_DEPLOY_PATH' '$RELEASE_ID' '$DEPLOY_TARGET'"
+
+      - name: Stop ephemeral SSH agent
+        if: always()
+        shell: bash
+        run: |
+          if [[ -n "${SSH_AGENT_PID:-}" ]]; then
+            ssh-agent -k >/dev/null
+          fi
