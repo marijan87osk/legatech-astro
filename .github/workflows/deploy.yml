@@ -211,6 +211,9 @@ jobs:
           url="$1"; rid="$2"
           command -v curl >/dev/null || { echo "nema curl na poslužitelju" >&2; exit 1; }
           get()  { curl -s --max-time 25 --location --header 'Cache-Control: no-cache' "$@"; }
+          # Bez --location: provjera preusmjeravanja mora vidjeti sam 301,
+          # a ne stranicu na koju vodi.
+          skok() { curl -s --max-time 25 --header 'Cache-Control: no-cache' "$@"; }
           cb=0
           code() { cb=$((cb+1)); get -o /dev/null -w '%{http_code}' "$url$1?cb=$cb"; }
 
@@ -258,7 +261,7 @@ jobs:
           provjeri "/robots-xml-sitemap/ -> 410" "$(code /robots-xml-sitemap/)" 410
           for par in "/o-meni/|/o-nama/" "/izrada-web-stranica-osijek/|/izrada-web-stranica-cijena/"; do
             od="${par%%|*}"; na="${par##*|}"
-            r="$(get -o /dev/null -w '%{http_code} %{redirect_url}' "$url$od")"
+            r="$(skok -o /dev/null -w '%{http_code} %{redirect_url}' "$url$od")"
             case "$r" in "301 "*"$na") printf '  ✓ %-32s %s\n' "$od -> $na" "301" ;;
                          *) printf '  ✗ %-32s %s\n' "$od -> $na" "$r"; greske=$((greske+1)) ;; esac
           done
