@@ -2,7 +2,11 @@
 
 Static marketing site for **Legatech**, a one-person web practice in Osijek, Croatia
 (owner: Marijan Malčić). Astro 5, no framework components, no CSS framework.
-It replaces the existing WordPress site at `https://legatech.hr`.
+It replaces the current site at `https://legatech.hr`, which is a **static export from
+[`marijan87osk/legatech-web`](https://github.com/marijan87osk/legatech-web)** (Next.js),
+deployed to SiteGround by GitHub Actions. WordPress at `staging2.legatech.hr` is only the
+blog *content source* for that pipeline — it is not the live frontend. See
+"Existing production setup" below before planning the cutover.
 
 This file records decisions and constraints that are **not obvious from the code**.
 Read it before changing anything visual or structural.
@@ -167,6 +171,62 @@ nothing in output and were kept as potentially reusable. Safe to delete if wante
 
 ---
 
+## Existing production setup (`marijan87osk/legatech-web`)
+
+The site currently serving `legatech.hr` has infrastructure this repo does not. Verified
+against the live host, not just read from the repo.
+
+### Contact endpoint — already live and configured
+
+`GET https://legatech.hr/api/contact.php` returns `405` with
+`{"ok":false,"message":"Dopušteno je samo slanje obrasca."}` — the running code from that
+repo. It is a PHPMailer/SMTP endpoint whose secrets live in `private/legatech-contact.php`,
+**outside** `public_html`, holding the SMTP password, `rate_limit_salt`, `allowed_origins`
+and `recipient_email`. It enforces POST-only, an `Origin` allowlist, a JSON content type,
+a size cap, a `website` honeypot and a 10-minute rate limit.
+
+This repo's `public/kontakt.php` is a simpler PHP `mail()` script sending from
+`web@legatech.hr`. **Prefer the live endpoint**: its credentials already work on the
+server, which removes the need for a new mailbox and for `mail()` to be deliverable.
+
+To switch, in `public/main.js` the form `fetch` must send **JSON, not `FormData`**
+(the endpoint answers `415` otherwise), with English keys:
+
+| form field (`Upit.astro`) | endpoint key |
+|---|---|
+| `ime` | `name` |
+| `kontakt` | `email` |
+| `tvrtka` | `company` |
+| `usluga` | `service` |
+| `budzet` | `budget` |
+| `poruka` | `description` |
+| `web` (honeypot) | `website` |
+
+`paket` has no counterpart — fold it into `description` or `service`. The response shape
+(`{ok, sent, message}`) already matches what `main.js` expects. Deploying it also requires
+shipping `public/api/contact.php` and `public/api/vendor/` (Composer, PHPMailer ^6.10).
+
+### Deployment — reusable
+
+`.github/workflows/deploy.yml` plus `scripts/deploy-siteground.sh` build, verify, package a
+release, upload over SSH, and install it server-side with a manifest, backup and automatic
+rollback on a failed smoke test. The server script is build-tool agnostic — it takes an
+archive and a `public_html` path — so it ports to this repo with the output directory
+changed from `out/` to `dist/`. Deployment needs a GitHub `production` environment with
+`SITEGROUND_SSH_*`, `SITEGROUND_KNOWN_HOSTS` and `SITEGROUND_DEPLOY_PATH`, and a
+`.legatech-environment` marker next to `public_html`.
+
+### Blog publishing — this repo drops it
+
+The live pipeline syncs posts from WordPress (`scripts/sync-wordpress-blog.mjs`) and, with
+`LEGATECH_AUTO_PUBLISH=true`, publishing a WordPress post triggers a build and deploy.
+
+**This repo has no such pipeline.** The 41 posts are static markdown. After cutover a new
+article means adding a `.md` file and rebuilding. That is a deliberate trade — simpler, but
+it ends publishing from WordPress. Do not treat it as an oversight.
+
+---
+
 ## Gotchas
 
 - **`npm run build` must run on Windows.** `node_modules` holds win32-only rollup
@@ -192,9 +252,11 @@ GA4 confirmed; mobile menu; accessibility pass; zero placeholder markers; build 
 
 Remaining:
 
-- [ ] Confirm `web@legatech.hr` exists on SiteGround as a mailbox/alias, then send a real
-      test through the contact form and confirm delivery (not spam).
+- [ ] **Decide the contact endpoint** (see Existing production setup). Reusing the live
+      `/api/contact.php` is preferred over this repo's `public/kontakt.php`.
+- [ ] **Decide the blog publishing workflow** — the current site rebuilds from WordPress
+      automatically; this repo does not. See Existing production setup.
 - [ ] Confirm **non-www** is the primary domain in SiteGround (see Canonical host).
-- [ ] Deploy `dist/` to SiteGround and clear the old WordPress files so no hybrid remains.
+- [ ] Port the deploy workflow and release to SiteGround.
 - [ ] After go-live: check `/sitemap.xml`, `/robots.txt`, a 404, and the
       `/izrada-web-stranica-osijek/` redirect on the real host.
