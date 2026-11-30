@@ -1,0 +1,164 @@
+name: Test SSH connection
+
+# Provjera veze sa SiteGroundom, bez objave. Ništa se ne prenosi i ništa se na
+# serveru ne mijenja — samo čitanje. Koristi iste korake kao deploy, pa prolaz
+# ovdje znači da će i deploy proći autentikaciju.
+#
+# Pokreće se ručno: Actions -> Test SSH connection -> Run workflow.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Provjeri SSH vezu
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      SITEGROUND_SSH_HOST: ${{ secrets.SITEGROUND_SSH_HOST }}
+      SITEGROUND_SSH_PORT: ${{ secrets.SITEGROUND_SSH_PORT }}
+      SITEGROUND_SSH_USER: ${{ secrets.SITEGROUND_SSH_USER }}
+      SITEGROUND_SSH_PRIVATE_KEY: ${{ secrets.SITEGROUND_SSH_PRIVATE_KEY }}
+      SITEGROUND_SSH_KEY_PASSPHRASE: ${{ secrets.SITEGROUND_SSH_KEY_PASSPHRASE }}
+      SITEGROUND_KNOWN_HOSTS: ${{ secrets.SITEGROUND_KNOWN_HOSTS }}
+      SITEGROUND_DEPLOY_PATH: ${{ secrets.SITEGROUND_DEPLOY_PATH }}
+    steps:
+      # 1. Jesu li tajne postavljene i ispravnog oblika. Vrijednosti se ne ispisuju.
+      - name: 1. Tajne
+        shell: bash
+        run: |
+          set -uo pipefail
+          greska=0
+          ima() {
+            if [[ -z "${2:-}" ]]; then
+              echo "  ✗ $1 — nije postavljen"; greska=1
+            else
+              echo "  ✓ $1 — postavljen (${#2} znakova)"
+            fi
+          }
+          ima SITEGROUND_SSH_HOST "$SITEGROUND_SSH_HOST"
+          ima SITEGROUND_SSH_PORT "$SITEGROUND_SSH_PORT"
+          ima SITEGROUND_SSH_USER "$SITEGROUND_SSH_USER"
+          ima SITEGROUND_SSH_PRIVATE_KEY "$SITEGROUND_SSH_PRIVATE_KEY"
+          ima SITEGROUND_KNOWN_HOSTS "$SITEGROUND_KNOWN_HOSTS"
+          ima SITEGROUND_DEPLOY_PATH "$SITEGROUND_DEPLOY_PATH"
+          if [[ -z "${SITEGROUND_SSH_KEY_PASSPHRASE:-}" ]]; then
+            echo "  – SITEGROUND_SSH_KEY_PASSPHRASE — nije postavljen (ključ bez fraze)"
+          else
+            echo "  ✓ SITEGROUND_SSH_KEY_PASSPHRASE — postavljen (${#SITEGROUND_SSH_KEY_PASSPHRASE} znakova)"
+          fi
+          # Oblik: port je broj, putanja je apsolutna i završava na /public_html
+          if [[ -n "$SITEGROUND_SSH_PORT" && ! "$SITEGROUND_SSH_PORT" =~ ^[0-9]+$ ]]; then
+            echo "  ✗ SITEGROUND_SSH_PORT nije broj"; greska=1
+          fi
+          if [[ -n "$SITEGROUND_DEPLOY_PATH" ]]; then
+            if [[ "$SITEGROUND_DEPLOY_PATH" != /*/public_html ]]; then
+              echo "  ✗ SITEGROUND_DEPLOY_PATH mora biti apsolutna i završavati na /public_html"; greska=1
+            else
+              echo "  ✓ SITEGROUND_DEPLOY_PATH — oblik je ispravan"
+            fi
+          fi
+          [[ $greska -eq 0 ]] || { echo "::error::Neka tajna nije postavljena ili je pogrešnog oblika."; exit 1; }
+
+      # 2. Otvara li fraza ključ. Ovo ne dira server — čisto lokalna provjera.
+      - name: 2. Ključ i fraza
+        shell: bash
+        run: |
+          set -uo pipefail
+          install -d -m 700 "$RUNNER_TEMP/ssh"
+          printf '%s\n' "$SITEGROUND_SSH_PRIVATE_KEY" > "$RUNNER_TEMP/ssh/key"
+          chmod 600 "$RUNNER_TEMP/ssh/key"
+          if ssh-keygen -y -P "" -f "$RUNNER_TEMP/ssh/key" > "$RUNNER_TEMP/ssh/key.pub" 2>/dev/null; then
+            echo "  ✓ Ključ je ispravan i NIJE zaštićen frazom."
+            if [[ -n "${SITEGROUND_SSH_KEY_PASSPHRASE:-}" ]]; then
+              echo "::warning::Ključ nema frazu, a SITEGROUND_SSH_KEY_PASSPHRASE je postavljen. Tajnu možete izbrisati."
+            fi
+          elif [[ -n "${SITEGROUND_SSH_KEY_PASSPHRASE:-}" ]] \
+               && ssh-keygen -y -P "$SITEGROUND_SSH_KEY_PASSPHRASE" -f "$RUNNER_TEMP/ssh/key" > "$RUNNER_TEMP/ssh/key.pub" 2>/dev/null; then
+            echo "  ✓ Ključ je zaštićen frazom i fraza ga OTVARA."
+          else
+            echo "::error::Fraza ne otvara ključ. Ključ je zaštićen, a SITEGROUND_SSH_KEY_PASSPHRASE je pogrešan ili nije postavljen."
+            echo "::notice::Ako frazu ne znate, najlakše je napraviti novi ključ bez fraze i njegov javni dio dodati na SiteGround."
+            exit 1
+          fi
+          # Otisak javnog ključa nije tajna. Mora stajati u ~/.ssh/authorized_keys na serveru.
+          echo "  otisak ključa koji se koristi:"
+          ssh-keygen -lf "$RUNNER_TEMP/ssh/key.pub" | sed 's/^/    /'
+
+      # 3. Prava veza. Samo čitanje: whoami, pwd i postojanje datoteka.
+      - name: 3. Veza i server
+        shell: bash
+        run: |
+          set -uo pipefail
+          printf '%s\n' "$SITEGROUND_KNOWN_HOSTS" > "$RUNNER_TEMP/ssh/known_hosts"
+          chmod 600 "$RUNNER_TEMP/ssh/known_hosts"
+          echo "  otisak servera koji se očekuje (iz SITEGROUND_KNOWN_HOSTS):"
+          ssh-keygen -lf "$RUNNER_TEMP/ssh/known_hosts" 2>/dev/null | sed 's/^/    /' \
+            || { echo "::error::SITEGROUND_KNOWN_HOSTS nije u ispravnom obliku."; exit 1; }
+
+          if [[ -n "${SITEGROUND_SSH_KEY_PASSPHRASE:-}" ]]; then
+            printf '#!/usr/bin/env bash\nprintf "%%s\\n" "$SITEGROUND_SSH_KEY_PASSPHRASE"\n' > "$RUNNER_TEMP/ssh/askpass"
+            chmod 700 "$RUNNER_TEMP/ssh/askpass"
+            eval "$(ssh-agent -s -a "$RUNNER_TEMP/ssh/agent.sock")" >/dev/null
+            # stdin na /dev/null i timeout: s pogrešnom frazom ssh-add inače čeka
+            # unos s terminala i posao visi. Isto kao u deploy.yml.
+            if ! SSH_ASKPASS="$RUNNER_TEMP/ssh/askpass" SSH_ASKPASS_REQUIRE=force DISPLAY=:0 \
+                 timeout 30 ssh-add "$RUNNER_TEMP/ssh/key" </dev/null >/dev/null 2>"$RUNNER_TEMP/ssh/err"; then
+              echo "::error::ssh-add nije otključao ključ."
+              sed -e 's/[A-Za-z0-9+/=]\{20,\}/[redigirano]/g' "$RUNNER_TEMP/ssh/err" >&2 || true
+              exit 1
+            fi
+            echo "  ✓ ssh-agent je primio ključ"
+          fi
+
+          {
+            printf 'Host legatech-target\n'
+            printf '  HostName %s\n' "$SITEGROUND_SSH_HOST"
+            printf '  Port %s\n' "$SITEGROUND_SSH_PORT"
+            printf '  User %s\n' "$SITEGROUND_SSH_USER"
+            printf '  IdentityFile %s\n' "$RUNNER_TEMP/ssh/key"
+            printf '  UserKnownHostsFile %s\n' "$RUNNER_TEMP/ssh/known_hosts"
+            printf '  StrictHostKeyChecking yes\n  IdentitiesOnly yes\n  BatchMode yes\n'
+            printf '  ConnectTimeout 15\n'
+          } > "$RUNNER_TEMP/ssh/config"
+          chmod 600 "$RUNNER_TEMP/ssh/config"
+
+          echo "  spajanje…"
+          if ! timeout 60 ssh -F "$RUNNER_TEMP/ssh/config" legatech-target \
+                 'echo "VEZA OK"; echo "korisnik: $(whoami)"; echo "home: $(pwd)"' \
+                 > "$RUNNER_TEMP/ssh/out" 2>"$RUNNER_TEMP/ssh/err2"; then
+            echo "::error::Spajanje nije uspjelo."
+            sed -e 's/[A-Za-z0-9+/=]\{20,\}/[redigirano]/g' "$RUNNER_TEMP/ssh/err2" >&2 || true
+            echo "::notice::Permission denied -> javni ključ nije u authorized_keys na serveru (usporedite otisak iz koraka 2)."
+            echo "::notice::Host key verification failed -> SITEGROUND_KNOWN_HOSTS ne odgovara serveru."
+            echo "::notice::Connection timed out / refused -> pogrešan host ili port."
+            exit 1
+          fi
+          sed 's/^/    /' "$RUNNER_TEMP/ssh/out"
+
+          # Postoji li sve što deploy očekuje. Samo provjera, bez izmjena.
+          echo "  provjera putanja na serveru (samo čitanje):"
+          timeout 60 ssh -F "$RUNNER_TEMP/ssh/config" legatech-target bash -s -- "$SITEGROUND_DEPLOY_PATH" <<'EOS' | sed 's/^/    /'
+          set -u
+          put="$1"
+          roditelj="$(dirname "$put")"
+          test -d "$put"  && echo "✓ $put postoji" || { echo "✗ $put NE postoji"; exit 1; }
+          test -w "$put"  && echo "✓ imamo pravo pisanja u public_html" || echo "✗ nemamo pravo pisanja u public_html"
+          test -f "$roditelj/private/legatech-contact.php" \
+            && echo "✓ private/legatech-contact.php na mjestu" \
+            || echo "✗ private/legatech-contact.php NE postoji (kontakt obrazac bi vraćao grešku)"
+          if test -f "$roditelj/.legatech-environment"; then
+            echo "✓ .legatech-environment: $(tr -d '\r\n' < "$roditelj/.legatech-environment")"
+          else
+            echo "✗ .legatech-environment NE postoji"
+          fi
+          EOS
+
+      - name: Rezultat
+        if: success()
+        run: |
+          echo "### SSH veza radi" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "Ključ, fraza, otisak servera i putanje su provjereni. Deploy se može pokrenuti." >> "$GITHUB_STEP_SUMMARY"
