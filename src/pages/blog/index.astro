@@ -14,10 +14,7 @@ const clanci = Object.values(moduli)
 
 const teme = [...new Set(clanci.map((c) => c.kategorija))].sort();
 ---
-<Osnova
-  naslov="Blog o web stranicama i SEO-u | Legatech"
-  opis="Praktični vodiči o izradi web stranica, SEO optimizaciji, web trgovinama i održavanju."
->
+<Osnova popis={clanci.map((c) => (c.url.endsWith("/") ? c.url : `${c.url}/`))}>
   <Zaglavlje />
   <main id="sadrzaj">
     <UslugaHero

@@ -10,7 +10,7 @@ import Ikona from "../components/Ikona.astro";
 const { frontmatter } = Astro.props;
 const f = frontmatter;
 ---
-<Osnova naslov={`${f.naslov} | Legatech`} opis={f.opis}>
+<Osnova clanak={f}>
   <Zaglavlje />
   <main id="sadrzaj">
     <section class="hero hero--usluga hero--dok" aria-labelledby="naslov">

@@ -20,6 +20,9 @@ export const site = {
     email: "info@legatech.hr",
   },
 
+  // OIB stoji i u strukturiranim podacima (Organization.taxID), pa je zasebno polje.
+  oib: "14184408003",
+
   // Podaci obrta prema uvjetima korištenja i politici privatnosti na legatech.hr.
   tvrtka: [
     "LEGATECH, obrt za razvoj softvera, vl. Marijan Malčić",

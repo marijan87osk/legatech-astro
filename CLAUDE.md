@@ -37,7 +37,9 @@ a real business.
 npm run dev            # local dev server
 npm run build          # -> dist/   locally MUST run on Windows, see Gotchas
                        # (CI builds it fine on ubuntu — npm ci installs Linux rollup)
-node tools/check.mjs   # project integrity suite; exits non-zero on failure
+node tools/check.mjs            # project integrity suite; exits non-zero on failure
+node tools/check-seo-izracun.mjs  # SEO metadata vs production, no build needed
+node tools/verify-seo.mjs         # same, against a built dist/ (run after npm run build)
 ```
 
 `tools/check.mjs` is the main safety net. Run it after any change to data, routes,
@@ -65,6 +67,10 @@ tools/         check.mjs
 .github/       workflows/deploy.yml
 ```
 
+- **`src/data/seo.ts` is the single source of truth for every title, description,
+  social image and structured-data node.** Pages do not pass `naslov`/`opis` to
+  `Osnova.astro`; the layout looks the route up by `Astro.url.pathname`. `check.mjs`
+  fails if a page passes `naslov` (404 excepted) or if a route has no record.
 - **`src/data/site.ts` is the single source of truth** for navigation, contact details,
   company/legal data and the GA4 id. Contact details must not be hardcoded anywhere
   else — `check.mjs` enforces this.
@@ -129,6 +135,50 @@ RewriteRule ^ https://legatech.hr%{REQUEST_URI} [R=301,L,NE]
 
 One rule covers both HTTPS and non-www in a single hop, and its destination satisfies
 both conditions so it cannot loop.
+
+### SEO metadata is copied from production, byte for byte
+
+The old site ranks on 60 indexed URLs. Every `<title>`, meta description, `og:*`,
+`twitter:*` tag and JSON-LD node was lifted from the live `legatech.hr` into
+`src/data/seo.ts` and is emitted by `Osnova.astro` in production's own node order
+(`[Article?] [BreadcrumbList?] [Service?] [page] [Organization] [WebSite?]`).
+
+`tools/live-seo.json` is the snapshot of all 60 live pages taken before cutover.
+Two checks compare against it and **both run in CI**:
+
+- `tools/check-seo-izracun.mjs` evaluates the real frontmatter of `Osnova.astro`
+  against every route. No build needed, so it works on Linux where rollup can't run.
+- `tools/verify-seo.mjs` parses a built `dist/` and compares the actual HTML.
+
+What changed, and why — these are the only intended differences:
+
+- **Title separator is `-`, not `|`.** Production uses ` - ` on all 60 titles. The
+  Astro site had drifted to ` | `; that would have rewritten every search snippet.
+- **`primaryImageOfPage` is dropped** (12 pages). Production points it at
+  `/assets/projects/*.webp` photos this site does not have — the graphics are drawn
+  in canvas. Schema pointing at a 404 is a liability, not a gain.
+- **`theme-color` stays `#0E0D0C`.** Production still carries the old purple
+  `#5e2947`. This is browser chrome, not a search signal.
+- **`og:site_name` is kept on all pages.** Production omits it on the three legal
+  pages; that is an omission, not a signal worth reproducing.
+- **One article's author is corrected.** `/blog/sto-je-keyword-difficulty/` carries
+  `author.name: "blogger"` on production — a leaked WordPress account name. The
+  author is Marijan Malčić.
+- **`/blog/` ItemList order follows the page.** Production put the featured post
+  first; that section was removed on the owner's instruction, so the list is in
+  display order (`datum` desc). Same 41 articles either way.
+
+Two formatting quirks of production are reproduced on purpose, so don't "fix" them:
+`dateModified` is Zulu-with-milliseconds in the schema but `+00:00` in
+`article:modified_time` (hence `izmijenjenoLd`), and
+`/blog/responsive-dizajn-sto-testirati/` uses a hyphen in `<title>`/`og:title` but
+an en dash in its `H1` and schema `headline` (hence `naslovMeta`).
+
+Social images are production's own 61 cards (1200x630) from
+`legatech-web`, in `public/assets/social/`, plus the 512x512 `Organization.logo`.
+They carry the **old** site's visual design — regenerating them to match the new
+look is a worthwhile follow-up, but the filenames must not change: already-shared
+links point at them.
 
 ### `.htaccess` is inherited from production — don't thin it out
 
@@ -289,6 +339,11 @@ reintroduce the WordPress sync.
   release. Harmless but worth clearing by hand at cutover.
 - `@astrojs/compiler`'s `transform()` can validate `.astro` files without a full build —
   useful when rollup is unavailable.
+- **The repo lives in the agent workspace; `E:\claude\legatech1` on the owner's PC is
+  the Windows build copy.** Changes made in one must be mirrored to the other. The
+  file bridge **injects a 5,758-byte `caBX` (C2PA provenance) chunk into every PNG**
+  it carries, so images must be copied from a git checkout rather than pushed through
+  it — or the chunk stripped afterwards and the checksum re-compared.
 - **The contact endpoint validates far more than the form does** — see above. Test changes
   to `src/data/kontakt.ts` against `public/api/contact.php`, not just in the browser.
 - `public/api/vendor/` is gitignored and installed by CI. A local build produces a `dist/`

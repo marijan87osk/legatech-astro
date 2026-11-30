@@ -21,7 +21,7 @@ const lista = studije.map((s) => ({
   ishodOpis: s.kartica.ishodOpis,
 }));
 ---
-<Osnova naslov={pregled.naslov} opis={pregled.opis}>
+<Osnova popis={studije.map((s) => `/projekti/${s.slug}/`)}>
   <Zaglavlje />
   <main id="sadrzaj">
     <UslugaHero

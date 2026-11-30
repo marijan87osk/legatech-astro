@@ -234,6 +234,47 @@ for (const [name, key] of [["usluga-cijena.ts","pitanjaCijena"],["usluga-seo.ts"
   ok(`${name}: ${list.length} FAQs`);
 }
 
+// 9b. SEO zapisi: svaka ruta i svaki članak moraju imati zapis preslikan s produkcije
+{
+  const seoMod = mods["seo.ts"];
+  const zapisi = seoMod.seo;
+  const clanci = seoMod.seoClanci;
+  const socialDir = path.join(root, "public/assets/social");
+  const imamo = fs.existsSync(socialDir) ? new Set(fs.readdirSync(socialDir)) : new Set();
+
+  for (const r of mods["rute.ts"].rute) {
+    if (!zapisi[r.put]) bad(`seo.ts: nema zapisa za rutu ${r.put}`);
+  }
+  const blogDir = path.join(pagesDir, "blog");
+  const slugovi = fs.readdirSync(blogDir).filter((f) => f.endsWith(".md")).map((f) => f.replace(/\.md$/, ""));
+  for (const sl of slugovi) {
+    if (!clanci[sl]) bad(`seo.ts: nema zapisa za članak ${sl}`);
+  }
+
+  // Društvene slike moraju postojati; shema koja pokazuje na 404 je šteta.
+  for (const [k, z] of [...Object.entries(zapisi), ...Object.entries(clanci)]) {
+    if (!z.slika) { bad(`seo.ts ${k}: nema slike`); continue; }
+    if (!imamo.has(z.slika)) bad(`seo.ts ${k}: nema public/assets/social/${z.slika}`);
+    if (!z.slikaOpis) bad(`seo.ts ${k}: nema slikaOpis`);
+  }
+  if (!fs.existsSync(path.join(root, "public/assets/legatech-brand/legatech-icon.png")))
+    bad("nema public/assets/legatech-brand/legatech-icon.png (Organization.logo u shemi)");
+
+  // Naslovi na produkciji koriste razdjelnik " - ". Pipe bi promijenio 60 naslova u pretrazi.
+  for (const [k, z] of Object.entries(zapisi)) {
+    if (z.naslov.includes("|")) bad(`seo.ts ${k}: naslov koristi "|", produkcija koristi " - "`);
+  }
+
+  // Stranice ne smiju same postavljati naslov — jedino mjesto istine je seo.ts.
+  for (const full of astroFiles(pagesDir)) {
+    const src = fs.readFileSync(full, "utf8");
+    const rel = path.relative(root, full).replace(/\\/g, "/");
+    if (rel === "src/pages/404.astro") continue;
+    if (/<Osnova[^>]*\bnaslov=/.test(src)) bad(`${rel}: predaje naslov sloju Osnova; naslov pripada seo.ts`);
+  }
+  ok(`seo.ts: ${Object.keys(zapisi).length} ruta + ${Object.keys(clanci).length} članaka, sve slike na mjestu`);
+}
+
 // 10. ZAMIJENITI audit
 for (const full of [...astroFiles(pagesDir), ...astroFiles(compDir),
                     ...fs.readdirSync(dataDir).filter((f) => f.endsWith(".ts")).map((f) => path.join(dataDir, f))]) {

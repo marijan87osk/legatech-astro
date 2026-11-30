@@ -48,10 +48,16 @@ jobs:
       - name: Verify source
         run: |
           node tools/check.mjs
+          node tools/check-seo-izracun.mjs
           bash -n scripts/deploy-siteground.sh
 
       - name: Build static website
         run: npm run build
+
+      # Naslovi, opisi, og/twitter tagovi i shema moraju ostati identični produkciji.
+      # 60 indeksiranih adresa ovisi o njima; razlika ruši build prije isporuke.
+      - name: Verify SEO against production snapshot
+        run: node tools/verify-seo.mjs
 
       - name: Verify export
         run: |

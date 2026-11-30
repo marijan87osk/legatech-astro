@@ -1,37 +1,161 @@
 ---
 // Okvir stranice: <head>, zaglavlje i podnožje dodaju pojedine komponente.
+//
+// Naslov, opis, društvena slika i strukturirani podaci dolaze iz src/data/seo.ts,
+// preslikani s produkcijske stranice. Ruta se traži po Astro.url.pathname, pa
+// stranice ne predaju naslov ni opis — jedino mjesto istine je seo.ts.
+// Props naslov/opis su rezerva za rute bez zapisa (404).
 import { site } from "../data/site";
+import { seo, seoClanci } from "../data/seo";
 import Kolacici from "../components/Kolacici.astro";
 
-const { naslov = site.naslov, opis = site.opis } = Astro.props;
-const kanonski = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
-const slika = Astro.site ? new URL("/og.png", Astro.site).href : undefined;
+const { naslov: naslovProp, opis: opisProp, clanak, popis } = Astro.props;
 
-// Strukturirani podaci o obrtu. Pomažu lokalnoj vidljivosti i prikazu u pretrazi.
-const podaci = {
-  "@context": "https://schema.org",
-  "@type": "ProfessionalService",
+const put = Astro.url.pathname;
+const zapis = (seo as Record<string, any>)[put];
+const slug = put.replace(/^\/blog\/|\/$/g, "");
+const clanakSeo = clanak ? (seoClanci as Record<string, any>)[slug] : undefined;
+
+// naslovMeta postoji samo kad se naslov u metapodacima razlikuje od onoga u H1.
+const clanakNaslov = clanakSeo?.naslovMeta ?? clanak?.naslov;
+const naslov = clanak ? `${clanakNaslov} - ${site.ime}` : (zapis?.naslov ?? naslovProp ?? site.naslov);
+const opis = clanak ? clanak.opis : (zapis?.opis ?? opisProp ?? site.opis);
+const ogNaslov = clanak ? clanakNaslov : (zapis?.ogNaslov ?? naslov);
+const ogOpis = zapis?.ogOpis ?? opis;
+
+const puni = (p: string) => (Astro.site ? new URL(p, Astro.site).href : p);
+const kanonski = puni(put);
+const slikaDat = clanakSeo?.slika ?? zapis?.slika;
+const slika = slikaDat ? puni(`/assets/social/${slikaDat}`) : puni("/og.png");
+const slikaOpis = clanakSeo?.slikaOpis ?? zapis?.slikaOpis ?? `${site.ime} — web stranice, web shopovi, SEO i održavanje`;
+
+// --- Strukturirani podaci. Oblik i redoslijed čvorova prate produkciju:
+// [Article?] [BreadcrumbList?] [Service?] [stranica] [Organization] [WebSite?]
+const K = "https://schema.org";
+const logo = { "@type": "ImageObject", url: puni("/assets/legatech-brand/legatech-icon.png"), width: 512, height: 512 };
+
+// Puna kartica obrta ide samo na naslovnicu i stranice usluga, kao na produkciji.
+const organizacijaPuna = {
+  "@context": K,
+  "@type": "Organization",
+  "@id": puni("/") + "#organization",
   name: site.ime,
-  url: Astro.site?.href,
+  legalName: site.tvrtka[0],
+  description: "Digitalna agencija iz Osijeka za izradu web stranica i trgovina, SEO optimizaciju i održavanje web stranica.",
+  url: puni("/"),
+  logo,
   email: site.kontakt.email,
-  telephone: "+385997357070",
-  image: slika,
-  description: site.opis,
+  telephone: site.kontakt.telefonHref.replace("tel:", ""),
+  taxID: site.oib,
   founder: { "@type": "Person", name: site.osoba },
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: "Kninska ulica 1 A",
-    postalCode: "31000",
-    addressLocality: "Osijek",
-    addressCountry: "HR",
-  },
+  address: { "@type": "PostalAddress", addressLocality: "Osijek", addressCountry: "HR" },
   areaServed: { "@type": "Country", name: "Hrvatska" },
-  knowsLanguage: ["hr", "en"],
-  makesOffer: site.navigacija.find((n) => n.pod)?.pod.map((u) => ({
-    "@type": "Offer",
-    itemOffered: { "@type": "Service", name: u.tekst, url: Astro.site ? new URL(u.href, Astro.site).href : u.href },
-  })),
 };
+const organizacijaKratka = {
+  "@context": K,
+  "@type": "Organization",
+  "@id": puni("/") + "#organization",
+  name: site.ime,
+  url: puni("/"),
+  logo,
+};
+const webSjediste = {
+  "@context": K,
+  "@type": "WebSite",
+  "@id": puni("/") + "#website",
+  url: puni("/"),
+  name: site.ime,
+  inLanguage: "hr-HR",
+  publisher: { "@id": puni("/") + "#organization" },
+};
+
+const putanja = zapis?.putanja ?? (clanak ? [
+  { ime: "Naslovna", put: "/" },
+  { ime: "Blog", put: "/blog/" },
+  { ime: clanak.naslov, put },
+] : undefined);
+
+const mrvice = putanja && {
+  "@context": K,
+  "@type": "BreadcrumbList",
+  itemListElement: putanja.map((t: any, i: number) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    name: t.ime,
+    item: puni(t.put),
+  })),
+  "@id": kanonski + "#breadcrumb",
+};
+
+const u = zapis?.usluga;
+const usluga = u && {
+  "@context": K,
+  "@type": "Service",
+  "@id": kanonski + "#service",
+  name: u.ime,
+  serviceType: u.vrsta,
+  description: u.opis,
+  url: kanonski,
+  provider: { "@id": puni("/") + "#organization" },
+  areaServed: { "@type": "Country", name: "Hrvatska" },
+  offers: {
+    "@type": "Offer",
+    "@id": kanonski + "#offer",
+    name: u.ponuda.ime,
+    url: puni(u.ponuda.put),
+    description: u.ponuda.opis,
+    seller: { "@id": puni("/") + "#organization" },
+    // Mjesečne usluge na produkciji nose i referenceQuantity/unitText; zato se
+    // cijela specifikacija cijene prenosi onakva kakva je, bez prepisivanja polja.
+    priceSpecification: u.ponuda.cijena,
+  },
+  mainEntityOfPage: { "@id": kanonski + "#webpage" },
+};
+
+const clanakShema = clanak && clanakSeo && {
+  "@context": K,
+  "@type": "Article",
+  "@id": kanonski + "#article",
+  // headline prati naslov u tekstu (H1), kao na produkciji; naslovMeta vrijedi samo za <title>/og:title.
+  headline: clanak.naslov,
+  description: clanakSeo.ldOpis,
+  url: kanonski,
+  mainEntityOfPage: kanonski,
+  inLanguage: "hr-HR",
+  datePublished: clanakSeo.objavljeno,
+  // Produkcija u shemi piše Zulu s milisekundama, a u meta tagu +00:00. Ista točka u vremenu.
+  dateModified: clanakSeo.izmijenjenoLd,
+  author: { "@type": "Person", name: site.osoba, url: puni("/o-nama/") },
+  publisher: { "@id": puni("/") + "#organization" },
+};
+
+const stranica: Record<string, any> = {
+  "@context": K,
+  "@type": clanak ? "WebPage" : (zapis?.tipStranice ?? "WebPage"),
+  "@id": kanonski + "#webpage",
+  url: kanonski,
+  name: naslov,
+  description: opis,
+  inLanguage: "hr-HR",
+  isPartOf: { "@id": puni("/") + "#website" },
+  publisher: { "@id": puni("/") + "#organization" },
+};
+if (mrvice) stranica.breadcrumb = { "@id": kanonski + "#breadcrumb" };
+if (clanakShema) stranica.mainEntity = { "@id": kanonski + "#article" };
+else if (usluga) stranica.mainEntity = { "@id": kanonski + "#service" };
+else if (popis) stranica.mainEntity = {
+  "@type": "ItemList",
+  itemListElement: popis.map((p: string, i: number) => ({ "@type": "ListItem", position: i + 1, url: puni(p) })),
+};
+
+const graf = [
+  clanakShema,
+  mrvice,
+  usluga,
+  stranica,
+  zapis?.punoSjediste ? organizacijaPuna : organizacijaKratka,
+  zapis?.punoSjediste ? webSjediste : undefined,
+].filter(Boolean);
 ---
 <!doctype html>
 <html lang="hr">
@@ -41,19 +165,27 @@ const podaci = {
     <title>{naslov}</title>
     <meta name="description" content={opis} />
     <meta name="theme-color" content="#0E0D0C" />
-    {kanonski && <link rel="canonical" href={kanonski} />}
-    <meta property="og:type" content="website" />
+    {zapis?.robots && <meta name="robots" content={zapis.robots} />}
+    <link rel="canonical" href={kanonski} />
+    <meta property="og:type" content={clanak ? "article" : "website"} />
     <meta property="og:locale" content="hr_HR" />
     <meta property="og:site_name" content={site.ime} />
-    <meta property="og:title" content={naslov} />
-    <meta property="og:description" content={opis} />
-    {kanonski && <meta property="og:url" content={kanonski} />}
-    {slika && <meta property="og:image" content={slika} />}
+    <meta property="og:title" content={ogNaslov} />
+    <meta property="og:description" content={ogOpis} />
+    <meta property="og:url" content={kanonski} />
+    <meta property="og:image" content={slika} />
+    <meta property="og:image:secure_url" content={slika} />
+    <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Legatech — web stranice, web shopovi, SEO i održavanje" />
+    <meta property="og:image:alt" content={slikaOpis} />
+    {clanakSeo && <meta property="article:published_time" content={clanakSeo.objavljeno} />}
+    {clanakSeo && <meta property="article:modified_time" content={clanakSeo.izmijenjeno} />}
     <meta name="twitter:card" content="summary_large_image" />
-    {slika && <meta name="twitter:image" content={slika} />}
+    <meta name="twitter:title" content={ogNaslov} />
+    <meta name="twitter:description" content={ogOpis} />
+    <meta name="twitter:image" content={slika} />
+    <meta name="twitter:image:alt" content={slikaOpis} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="/fonts/FiraSans-Light.woff" as="font" type="font/woff" crossorigin />
     <link rel="preload" href="/fonts/AnonymousPro-Regular.woff" as="font" type="font/woff" crossorigin />
@@ -65,7 +197,7 @@ const podaci = {
       } catch (e) {}
     </script>
     <link rel="stylesheet" href="/styles.css" />
-    <script type="application/ld+json" is:inline set:html={JSON.stringify(podaci)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(graf)} />
   </head>
   <body>
     <a class="skip" href="#sadrzaj">Preskoči na sadržaj</a>
