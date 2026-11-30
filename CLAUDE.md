@@ -306,8 +306,13 @@ Contact endpoint and deployment pipeline are ported and verified locally.
 
 Remaining:
 
-- [ ] Create the GitHub `production` environment and its secrets (see Deployment), and set
-      the `SITEGROUND_SITE_URL` variable. Restrict the environment to `main`.
+- [x] GitHub `production` environment created, restricted to the `main` branch, with
+      variable `SITEGROUND_SITE_URL=https://legatech.hr`.
+- [ ] Add the seven environment **secrets** — only the owner can, they are credentials:
+      `SITEGROUND_SSH_HOST`, `_PORT`, `_USER`, `_PRIVATE_KEY`, `_KEY_PASSPHRASE`
+      (omit if the key has none), `SITEGROUND_KNOWN_HOSTS`, `SITEGROUND_DEPLOY_PATH`.
+      The path must be absolute and end in `/public_html`; the workflow rejects anything
+      else before it connects.
 - [x] **Non-www confirmed.** Enforced in `.htaccess`, not in SiteGround's panel, so there
       is nothing to conflict with.
 - [x] **`private/legatech-contact.php` and `.legatech-environment` both verified present**
