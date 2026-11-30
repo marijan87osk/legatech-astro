@@ -70,17 +70,41 @@ jobs:
           install -d -m 700 "$RUNNER_TEMP/ssh"
           printf '%s\n' "$SITEGROUND_SSH_PRIVATE_KEY" > "$RUNNER_TEMP/ssh/key"
           chmod 600 "$RUNNER_TEMP/ssh/key"
-          if ssh-keygen -y -P "" -f "$RUNNER_TEMP/ssh/key" > "$RUNNER_TEMP/ssh/key.pub" 2>/dev/null; then
+          # Oblik ključa. Referentne veličine za ed25519: bez fraze 387 znakova i
+          # 7 redaka, s frazom 444 i 8 redaka. GitHub reže zavrsni novi red, pa je
+          # tajna obično jedan znak kraća.
+          znakova=$(wc -c < "$RUNNER_TEMP/ssh/key")
+          redaka=$(wc -l < "$RUNNER_TEMP/ssh/key")
+          echo "  ključ: $znakova znakova, $redaka redaka"
+          head -n1 "$RUNNER_TEMP/ssh/key" | grep -q 'BEGIN OPENSSH PRIVATE KEY' \
+            && echo "  ✓ počinje s BEGIN OPENSSH PRIVATE KEY" \
+            || echo "  ✗ ne počinje s BEGIN OPENSSH PRIVATE KEY"
+          grep -q 'END OPENSSH PRIVATE KEY' "$RUNNER_TEMP/ssh/key" \
+            && echo "  ✓ sadrži END OPENSSH PRIVATE KEY" \
+            || echo "  ✗ nema END OPENSSH PRIVATE KEY"
+          if grep -q $'\r' "$RUNNER_TEMP/ssh/key"; then
+            echo "::error::Ključ sadrži Windows prijelome redaka (CRLF). Zalijepite ga s LF prijelomima."
+            exit 1
+          fi
+
+          if ssh-keygen -y -P "" -f "$RUNNER_TEMP/ssh/key" > "$RUNNER_TEMP/ssh/key.pub" 2>"$RUNNER_TEMP/ssh/kerr"; then
             echo "  ✓ Ključ je ispravan i NIJE zaštićen frazom."
             if [[ -n "${SITEGROUND_SSH_KEY_PASSPHRASE:-}" ]]; then
               echo "::warning::Ključ nema frazu, a SITEGROUND_SSH_KEY_PASSPHRASE je postavljen. Tajnu možete izbrisati."
             fi
           elif [[ -n "${SITEGROUND_SSH_KEY_PASSPHRASE:-}" ]] \
-               && ssh-keygen -y -P "$SITEGROUND_SSH_KEY_PASSPHRASE" -f "$RUNNER_TEMP/ssh/key" > "$RUNNER_TEMP/ssh/key.pub" 2>/dev/null; then
+               && ssh-keygen -y -P "$SITEGROUND_SSH_KEY_PASSPHRASE" -f "$RUNNER_TEMP/ssh/key" > "$RUNNER_TEMP/ssh/key.pub" 2>"$RUNNER_TEMP/ssh/kerr"; then
             echo "  ✓ Ključ je zaštićen frazom i fraza ga OTVARA."
+          elif grep -q 'incorrect passphrase' "$RUNNER_TEMP/ssh/kerr"; then
+            # Ovu razliku je važno znati: ključ je cijel i čitljiv, pogrešna je samo fraza.
+            echo "::error::Ključ je ispravan i zaštićen frazom, ali SITEGROUND_SSH_KEY_PASSPHRASE nije prava fraza."
+            echo "::notice::Pravu frazu možete provjeriti sami, bez servera: ssh-keygen -y -P \"kandidat\" -f put/do/ključa"
+            echo "::notice::Ako je fraza izgubljena, napravite novi ključ bez fraze (SiteGround Site Tools -> Devs -> SSH Keys Manager), zalijepite privatni dio u SITEGROUND_SSH_PRIVATE_KEY i izbrišite SITEGROUND_SSH_KEY_PASSPHRASE."
+            exit 1
           else
-            echo "::error::Fraza ne otvara ključ. Ključ je zaštićen, a SITEGROUND_SSH_KEY_PASSPHRASE je pogrešan ili nije postavljen."
-            echo "::notice::Ako frazu ne znate, najlakše je napraviti novi ključ bez fraze i njegov javni dio dodati na SiteGround."
+            echo "::error::Ključ se ne može pročitati — nije samo fraza, sam zapis je neispravan."
+            sed -e 's/[A-Za-z0-9+/=]\{20,\}/[redigirano]/g' "$RUNNER_TEMP/ssh/kerr" >&2 || true
+            echo "::notice::Zalijepite cijeli privatni ključ, uključujući BEGIN i END redak."
             exit 1
           fi
           # Otisak javnog ključa nije tajna. Mora stajati u ~/.ssh/authorized_keys na serveru.
