@@ -1,16 +1,23 @@
 name: Build and deploy Legatech
 
-# Push na main samo gradi i provjerava. Objava na produkciju pokreće se ručno.
+# Push na main samo gradi. Produkciju pokreće čovjek ili potvrđena objava iz CMS-a.
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      article_slug:
+        description: Slug članka iz CMS-a
+        type: string
+      article_blob:
+        description: Git blob objavljene verzije članka
+        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: legatech-production
+  group: ${{ github.event_name == 'workflow_dispatch' && 'legatech-production' || 'legatech-build-main' }}
   cancel-in-progress: false
 
 jobs:
@@ -22,6 +29,16 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Verify requested article version
+        if: ${{ inputs.article_slug != '' || inputs.article_blob != '' }}
+        env:
+          ARTICLE_SLUG: ${{ inputs.article_slug }}
+          ARTICLE_BLOB: ${{ inputs.article_blob }}
+        run: |
+          [[ "$ARTICLE_SLUG" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]]
+          [[ "$ARTICLE_BLOB" =~ ^[a-f0-9]{40}$ ]]
+          test "$(git rev-parse "HEAD:src/pages/blog/$ARTICLE_SLUG.md")" = "$ARTICLE_BLOB"
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -70,9 +87,12 @@ jobs:
           test -f dist/api/vendor/autoload.php
           # Kanonska adresa mora biti bez www-a na svim stranicama.
           ! grep -rql "www\.legatech" dist/
-          # Očekujemo sve stranice i svih 41 članaka.
+          # Svaki Markdown članak mora završiti u izdanju.
           test "$(find dist -name '*.html' | wc -l)" -ge 61
-          test "$(find dist/blog -mindepth 1 -maxdepth 1 -type d | wc -l)" -eq 41
+          for article in src/pages/blog/*.md; do
+            slug="${article##*/}"
+            test -f "dist/blog/${slug%.md}/index.html"
+          done
 
       - name: Identify this release
         id: release_id
@@ -105,8 +125,8 @@ jobs:
   deploy:
     name: Deploy production
     needs: build
-    # Nikad automatski: objavu uvijek pokreće čovjek s grane main.
-    if: ${{ github.event_name == 'workflow_dispatch' }}
+    # Samo potvrđena objava s grane main.
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     environment:
@@ -202,13 +222,15 @@ jobs:
       # objava vraćala iako je instalacija bila uredna. Zahtjev s vlastitog
       # poslužitelja prolazi bez izazova.
       - name: Smoke-test the deployed site
+        env:
+          ARTICLE_SLUG: ${{ inputs.article_slug }}
         shell: bash
         run: |
           set -euo pipefail
           ssh -F "$RUNNER_TEMP/legatech-ssh/config" legatech-target bash -s -- \
-            "$SITEGROUND_SITE_URL" "$RELEASE_ID" <<'EOS'
+            "$SITEGROUND_SITE_URL" "$RELEASE_ID" "cms-$ARTICLE_SLUG" <<'EOS'
           set -u
-          url="$1"; rid="$2"
+          url="$1"; rid="$2"; article="${3#cms-}"
           command -v curl >/dev/null || { echo "nema curl na poslužitelju" >&2; exit 1; }
           get()  { curl -s --max-time 25 --location --header 'Cache-Control: no-cache' "$@"; }
           # Bez --location: provjera preusmjeravanja mora vidjeti sam 301,
@@ -243,6 +265,9 @@ jobs:
           # 2. Stranice koje moraju raditi.
           provjeri "naslovnica"            "$(code /)"                             200
           provjeri "/blog/"                "$(code /blog/)"                        200
+          if [ -n "$article" ]; then
+            provjeri "/blog/$article/" "$(code "/blog/$article/")" 200
+          fi
           provjeri "/sitemap.xml"          "$(code /sitemap.xml)"                  200
           provjeri "nepostojeća -> 404"    "$(code /ova-stranica-ne-postoji-xyz/)" 404
 

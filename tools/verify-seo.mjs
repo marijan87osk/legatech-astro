@@ -6,6 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { citajCmsClanak, istiClanci } from "./cms-clanci.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
@@ -14,6 +15,11 @@ if (!fs.existsSync(dist)) {
   process.exit(1);
 }
 const live = JSON.parse(fs.readFileSync(path.join(root, "tools/live-seo.json"), "utf8"));
+const blogDir = path.join(root, "src/pages/blog");
+const cmsClanci = fs.readdirSync(blogDir).filter(f => f.endsWith(".md")).flatMap(f => {
+  const cms = citajCmsClanak(fs.readFileSync(path.join(blogDir, f), "utf8"));
+  return cms ? [{ ...cms, put: "/blog/" + f.slice(0, -3) + "/" }] : [];
+});
 
 // --- Namjerne razlike. Sve ostalo je greška.
 const NAMJERNO = {
@@ -103,9 +109,8 @@ for (const [u, L] of Object.entries(live)) {
     if (!a) { greska(u, `shema: nova ima čvor kojeg produkcija nema: ${k}`); continue; }
     if (!b) { greska(u, `shema: nedostaje čvor ${k}`); continue; }
     if (ITEMLIST_REDOSLIJED_SLOBODAN.has(u) && a.mainEntity?.itemListElement) {
-      const red = (x) => new Set(x.mainEntity.itemListElement.map((i) => i.url));
-      if (red(a).size !== red(b).size || [...red(a)].some((x) => !red(b).has(x)))
-        greska(u, "shema: ItemList ne sadrži iste članke");
+      if (!istiClanci(a, b, cmsClanci.map(c => "https://legatech.hr" + c.put)))
+        greska(u, "shema: ItemList mora sadržavati postojeće i nove CMS članke");
       const a2 = { ...a, mainEntity: { ...a.mainEntity, itemListElement: null } };
       const b2 = { ...b, mainEntity: { ...b.mainEntity, itemListElement: null } };
       if (JSON.stringify(a2) !== JSON.stringify(b2)) greska(u, `shema ${k} se razlikuje`);
@@ -116,7 +121,18 @@ for (const [u, L] of Object.entries(live)) {
   }
 }
 
-console.log(`\nprovjereno ${provjereno} adresa prema snimci produkcije`);
+for (const cms of cmsClanci) {
+  const u = cms.put;
+  const file = path.join(dist, u.slice(1), "index.html");
+  if (!fs.existsSync(file)) { greska(u, "nema CMS članka u dist/"); continue; }
+  const page = citaj(file);
+  const article = page.ld.find(n => n["@type"] === "Article");
+  if (page.canonical !== "https://legatech.hr" + u || page.title !== cms.metaNaslov + " - Legatech" ||
+      page.meta.description !== cms.metaOpis || article?.datePublished !== cms.objavljeno)
+    greska(u, "neispravni SEO metapodaci CMS članka");
+}
+
+console.log(`\nprovjereno ${provjereno} postojećih adresa i ${cmsClanci.length} CMS članaka`);
 for (const [k, v] of Object.entries(NAMJERNO)) console.log(`  namjerna razlika: ${k} — ${v}`);
 console.log(`  namjerna razlika: primaryImageOfPage — izostavljen, nema tih slika na ovoj stranici`);
 console.log(`  namjerna razlika: povlaka "–" u naslovima usluga zamijenjena crticom "-"`);

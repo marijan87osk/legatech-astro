@@ -1,4 +1,5 @@
 import { defineConfig } from "astro/config";
+import { remarkCms } from "./tools/remark-cms.mjs";
 
 export default defineConfig({
   // Kanonska adresa bez www-a, ista kakvu objavljuje postojeća stranica.
@@ -7,4 +8,5 @@ export default defineConfig({
   // dist/izrada-web-stranica-cijena/index.html -> /izrada-web-stranica-cijena/
   build: { format: "directory" },
   compressHTML: true,
+  markdown: { remarkPlugins: [remarkCms] },
 });

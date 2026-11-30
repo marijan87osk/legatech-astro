@@ -2,13 +2,13 @@
 import type { APIRoute } from "astro";
 import { rute } from "../data/rute";
 
-type Clanak = { frontmatter?: { datum?: string } };
+type Clanak = { frontmatter?: { datum?: string; izmijenjeno?: string } };
 const moduli = import.meta.glob<Clanak>("./blog/*.md", { eager: true });
 // Članci se ne upisuju u rute.ts; izvor je sam markdown pa popis ne može zaostati.
 const clanci = Object.entries(moduli)
   .map(([put, m]) => ({
     put: `/blog/${put.replace(/^\.\/blog\//, "").replace(/\.md$/, "")}/`,
-    datum: m.frontmatter?.datum,
+    datum: m.frontmatter?.izmijenjeno?.slice(0, 10) ?? m.frontmatter?.datum,
     prioritet: "0.6",
     promjena: "yearly",
   }))

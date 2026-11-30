@@ -4,7 +4,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { citajCmsClanak, istiClanci } from "./cms-clanci.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const live = JSON.parse(fs.readFileSync(path.join(root, "tools/live-seo.json"), "utf8"));
@@ -30,8 +31,8 @@ const tijelo = fm
   .filter((l) => !/^\s*import\s/.test(l))
   .join("\n");
 const modul = `
-import { site } from ${JSON.stringify(path.join(mirror, "site.ts"))};
-import { seo, seoClanci } from ${JSON.stringify(path.join(mirror, "seo.ts"))};
+import { site } from ${JSON.stringify(pathToFileURL(path.join(mirror, "site.ts")).href)};
+import { seo, seoClanci } from ${JSON.stringify(pathToFileURL(path.join(mirror, "seo.ts")).href)};
 export function izracun(Astro: any) {
 ${tijelo}
   return { naslov, opis, ogNaslov, ogOpis, kanonski, slika, slikaOpis, graf, robots: zapis?.robots, clanak };
@@ -39,19 +40,21 @@ ${tijelo}
 `;
 const mp = path.join(mirror, "osnova-harness.ts");
 fs.writeFileSync(mp, modul);
-const { izracun } = await import(mp);
+const { izracun } = await import(pathToFileURL(mp).href);
 
 // 3. popis članaka u redoslijedu prikaza (kao blog/index.astro)
 const blogDir = path.join(root, "src/pages/blog");
 const clanci = fs.readdirSync(blogDir).filter((f) => f.endsWith(".md")).map((f) => {
   const src = fs.readFileSync(path.join(blogDir, f), "utf8");
+  const cms = citajCmsClanak(src);
+  if (cms) return { ...cms, slug: f.replace(/\.md$/, "") };
   const g = (k) => (src.match(new RegExp(`^${k}:\\s*"?([^"\\n]+)"?`, "m")) || [])[1];
   return { slug: f.replace(/\.md$/, ""), naslov: g("naslov"), opis: g("opis"), datum: g("datum"), kategorija: g("kategorija") };
 }).sort((a, b) => (a.datum < b.datum ? 1 : -1));
 const popis = clanci.map((c) => `/blog/${c.slug}/`);
 
 // Popis studija slučaja za ItemList na /projekti/ (kao projekti/index.astro).
-const { studije } = await import(path.join(mirror, "studije-slucaja.ts"));
+const { studije } = await import(pathToFileURL(path.join(mirror, "studije-slucaja.ts")).href);
 const popisProjekti = studije.map((s) => `/projekti/${s.slug}/`);
 
 // Namjerno drukčije od produkcije: jedan članak na produkciji ima autora
@@ -122,9 +125,8 @@ for (const [u, L] of Object.entries(live)) {
     if (!a) { greska(u, `shema: čvor kojeg produkcija nema: ${k}`); continue; }
     if (!b) { greska(u, `shema: nedostaje čvor ${k}`); continue; }
     if (u === "/blog/") {
-      const set = (x) => new Set((x.mainEntity?.itemListElement ?? []).map((i) => i.url));
-      const A = set(a), B = set(b);
-      if (A.size !== B.size || [...A].some((x) => !B.has(x))) greska(u, `ItemList ne sadrži iste članke (${A.size} vs ${B.size})`);
+      if (!istiClanci(a, b, clanci.filter(c => c.cmsId).map(c => SITE + "/blog/" + c.slug + "/")))
+        greska(u, "ItemList mora sadržavati postojeće i nove CMS članke");
       const bez = (x) => JSON.stringify({ ...x, mainEntity: x.mainEntity ? { ...x.mainEntity, itemListElement: 0 } : undefined });
       if (bez(a) !== bez(b)) greska(u, `shema ${k} se razlikuje`);
       continue;

@@ -371,10 +371,15 @@ both next to `public_html`.
 
 ### Blog publishing
 
-The old pipeline rebuilt the site when a WordPress post was published. **That is not
-ported.** The owner is building his own headless CMS; until then the 41 posts are static
-markdown and a new article means adding a `.md` file and running the deploy. Do not
-reintroduce the WordPress sync.
+The local Legatech CMS publishes new blog posts as Markdown under `src/pages/blog/`.
+Its **Objavi na legatech.hr** action commits the saved article and dispatches `deploy.yml`
+with the article slug and Git blob SHA. CI verifies that exact article version before
+building, then checks the new article URL after deployment.
+
+CMS posts carry SEO and publication metadata in their frontmatter and use `Clanak.astro`.
+The blog index and sitemap discover them from Markdown. All 41 migrated articles keep
+their original routes and snapshot checks. Their slugs are reserved. WordPress is not
+part of this workflow.
 
 ---
 

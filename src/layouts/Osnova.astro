@@ -1,9 +1,8 @@
 ---
 // Okvir stranice: <head>, zaglavlje i podnožje dodaju pojedine komponente.
 //
-// Naslov, opis, društvena slika i strukturirani podaci dolaze iz src/data/seo.ts,
-// preslikani s produkcijske stranice. Ruta se traži po Astro.url.pathname, pa
-// stranice ne predaju naslov ni opis — jedino mjesto istine je seo.ts.
+// SEO postojećih stranica dolazi iz src/data/seo.ts. Novi CMS članci
+// nose svoje metapodatke u Markdown zaglavlju.
 // Props naslov/opis su rezerva za rute bez zapisa (404).
 import { site } from "../data/site";
 import { seo, seoClanci } from "../data/seo";
@@ -14,19 +13,27 @@ const { naslov: naslovProp, opis: opisProp, clanak, popis } = Astro.props;
 const put = Astro.url.pathname;
 const zapis = (seo as Record<string, any>)[put];
 const slug = put.replace(/^\/blog\/|\/$/g, "");
-const clanakSeo = clanak ? (seoClanci as Record<string, any>)[slug] : undefined;
+const cmsClanak = clanak?.cmsId ? clanak : undefined;
+const clanakSeo = clanak && ((seoClanci as Record<string, any>)[slug] ?? (cmsClanak && {
+  naslovMeta: cmsClanak.metaNaslov,
+  ldOpis: cmsClanak.metaOpis,
+  objavljeno: cmsClanak.objavljeno,
+  izmijenjeno: cmsClanak.izmijenjeno,
+  izmijenjenoLd: cmsClanak.izmijenjeno,
+}));
 
 // naslovMeta postoji samo kad se naslov u metapodacima razlikuje od onoga u H1.
 const clanakNaslov = clanakSeo?.naslovMeta ?? clanak?.naslov;
 const naslov = clanak ? `${clanakNaslov} - ${site.ime}` : (zapis?.naslov ?? naslovProp ?? site.naslov);
-const opis = clanak ? clanak.opis : (zapis?.opis ?? opisProp ?? site.opis);
+const opis = clanak ? (cmsClanak?.metaOpis ?? clanak.opis) : (zapis?.opis ?? opisProp ?? site.opis);
 const ogNaslov = clanak ? clanakNaslov : (zapis?.ogNaslov ?? naslov);
 const ogOpis = zapis?.ogOpis ?? opis;
 
 const puni = (p: string) => (Astro.site ? new URL(p, Astro.site).href : p);
 const kanonski = puni(put);
 const slikaDat = clanakSeo?.slika ?? zapis?.slika;
-const slika = slikaDat ? puni(`/assets/social/${slikaDat}`) : puni("/og.png");
+const cmsSlika = cmsClanak?.slikaDijeljenje;
+const slika = cmsSlika ? puni(cmsSlika) : puni(slikaDat ? `/assets/social/${slikaDat}` : "/og.png");
 const slikaOpis = clanakSeo?.slikaOpis ?? zapis?.slikaOpis ?? `${site.ime} — web stranice, web shopovi, SEO i održavanje`;
 
 // --- Strukturirani podaci. Oblik i redoslijed čvorova prate produkciju:
@@ -175,9 +182,11 @@ const graf = [
     <meta property="og:url" content={kanonski} />
     <meta property="og:image" content={slika} />
     <meta property="og:image:secure_url" content={slika} />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
+    {!cmsSlika && <>
+      <meta property="og:image:type" content="image/png" />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
+    </>}
     <meta property="og:image:alt" content={slikaOpis} />
     {clanakSeo && <meta property="article:published_time" content={clanakSeo.objavljeno} />}
     {clanakSeo && <meta property="article:modified_time" content={clanakSeo.izmijenjeno} />}
@@ -197,7 +206,7 @@ const graf = [
       } catch (e) {}
     </script>
     <link rel="stylesheet" href="/styles.css" />
-    <script type="application/ld+json" is:inline set:html={JSON.stringify(graf)} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(graf).replace(/</g, "\\u003c")} />
   </head>
   <body>
     <a class="skip" href="#sadrzaj">Preskoči na sadržaj</a>

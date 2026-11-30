@@ -2,7 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
 
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { citajCmsClanak, provjeriCmsClanak } from "./cms-clanci.mjs";
 
 // Pokreće se iz korijena projekta: `node tools/check.mjs`
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -27,7 +28,7 @@ for (const f of tsFiles) {
 const mods = {};
 for (const f of tsFiles) {
   try {
-    mods[f] = await import(path.join(mirror, f));
+    mods[f] = await import(pathToFileURL(path.join(mirror, f)).href);
     ok(`data/${f} imports`);
   } catch (e) { bad(`data/${f}: ${e.message}`); }
 }
@@ -91,10 +92,14 @@ ok("internal hrefs resolve");
   for (const f of fs.readdirSync(blogDir).filter((f) => f.endsWith(".md"))) {
     const src = fs.readFileSync(path.join(blogDir, f), "utf8");
     checked++;
+    const cms = citajCmsClanak(src);
     for (const [, h] of src.matchAll(/\]\((\/[^)]*)\)/g)) {
-      const [p] = h.split("#");
+      const p = cms ? h.split(/[#?\s]/, 1)[0] : h.split("#")[0];
       n++;
-      if (p && !routes.has(p)) bad(`blog/${f}: link "${h}" has no page`);
+      const localAsset = cms && /^\/[\w/.-]+$/.test(p) &&
+        !p.split("/").some(part => part === "." || part === "..") &&
+        fs.existsSync(path.join(root, "public", p.slice(1)));
+      if (p && !routes.has(p) && !localAsset) bad(`blog/${f}: link "${h}" has no page`);
     }
   }
   ok(`${checked} articles, ${n} internal links resolve`);
@@ -234,7 +239,7 @@ for (const [name, key] of [["usluga-cijena.ts","pitanjaCijena"],["usluga-seo.ts"
   ok(`${name}: ${list.length} FAQs`);
 }
 
-// 9b. SEO zapisi: svaka ruta i svaki članak moraju imati zapis preslikan s produkcije
+// 9b. Postojeći SEO zapisi i metapodaci novih CMS članaka
 {
   const seoMod = mods["seo.ts"];
   const zapisi = seoMod.seo;
@@ -247,8 +252,23 @@ for (const [name, key] of [["usluga-cijena.ts","pitanjaCijena"],["usluga-seo.ts"
   }
   const blogDir = path.join(pagesDir, "blog");
   const slugovi = fs.readdirSync(blogDir).filter((f) => f.endsWith(".md")).map((f) => f.replace(/\.md$/, ""));
+  const ids = new Set();
+  for (const sl of Object.keys(clanci)) {
+    if (!slugovi.includes(sl)) bad(`blog: nedostaje postojeći članak ${sl}`);
+  }
   for (const sl of slugovi) {
-    if (!clanci[sl]) bad(`seo.ts: nema zapisa za članak ${sl}`);
+    const cms = citajCmsClanak(fs.readFileSync(path.join(blogDir, sl + ".md"), "utf8"));
+    if (Object.hasOwn(clanci, sl)) {
+      if (cms) bad(`blog/${sl}: CMS ne može preuzeti postojeći članak`);
+      continue;
+    }
+    if (!cms) {
+      bad(`seo.ts: nema zapisa za članak ${sl}`);
+      continue;
+    }
+    for (const poruka of provjeriCmsClanak(cms, path.join(root, "public"))) bad(`blog/${sl}: ${poruka}`);
+    if (ids.has(cms.cmsId)) bad(`blog/${sl}: ponovljeni CMS ID`);
+    ids.add(cms.cmsId);
   }
 
   // Društvene slike moraju postojati; shema koja pokazuje na 404 je šteta.
