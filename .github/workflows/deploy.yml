@@ -222,6 +222,12 @@ jobs:
           # Ukinuta stranica mora trajno voditi na uslugu izrade.
           redirect=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 30 "$SITEGROUND_SITE_URL/izrada-web-stranica-osijek/")
           [[ "$redirect" == "301 "*"/izrada-web-stranica-cijena/" ]]
+          # Preusmjeravanja iz WordPress razdoblja postoje samo u .htaccessu,
+          # pa bi se tiho izgubila da ih objava pregazi.
+          legacy=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 30 "$SITEGROUND_SITE_URL/o-meni/")
+          [[ "$legacy" == "301 "*"/o-nama/" ]]
+          gone=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$SITEGROUND_SITE_URL/robots-xml-sitemap/")
+          test "$gone" = 410
 
       - name: Restore previous site if smoke test fails
         if: ${{ failure() && steps.site_deploy.outcome == 'success' }}

@@ -1,0 +1,57 @@
+# Apache postavke za objavljenu stranicu. Datoteka se iz public/ kopira u dist/.
+# Preuzeto s produkcije (legatech-web) kako se objavom ne bi izgubila
+# preusmjeravanja i zaglavlja koja ondje već rade.
+
+Options -Indexes
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+ErrorDocument 410 /404.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Adrese iz WordPress razdoblja. Koriste kanonsku domenu izravno,
+  # pa stari HTTP/www zahtjev treba samo jedan skok.
+  RewriteRule ^naslovna/?$ https://legatech.hr/ [R=301,L,NE]
+  RewriteRule ^o-meni/?$ https://legatech.hr/o-nama/ [R=301,L,NE]
+  RewriteRule ^izrada-web-trgovine/?$ https://legatech.hr/izrada-web-trgovina/ [R=301,L,NE]
+  RewriteRule ^izrada-web-stranica/?$ https://legatech.hr/izrada-web-stranica-cijena/ [R=301,L,NE]
+  RewriteRule ^seo-optimizacija/?$ https://legatech.hr/seo-optimizacija-cijena/ [R=301,L,NE]
+  RewriteRule ^robots-xml-sitemap/?$ - [R=410,L]
+
+  # Stranica /izrada-web-stranica-osijek/ je ukinuta u ovoj verziji weba.
+  RewriteRule ^izrada-web-stranica-osijek/?$ https://legatech.hr/izrada-web-stranica-cijena/ [R=301,L,NE]
+
+  # Jedno javno podrijetlo: HTTPS i domena bez www-a, u jednom skoku.
+  # Odredište zadovoljava oba uvjeta, pa se pravilo ne može ponavljati.
+  RewriteCond %{HTTPS} !=on [OR]
+  RewriteCond %{HTTP_HOST} !^legatech\.hr$ [NC]
+  RewriteRule ^ https://legatech.hr%{REQUEST_URI} [R=301,L,NE]
+
+  # Svaka stranica je mapa s index.html, pa adresa treba završnu kosu crtu.
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteCond %{REQUEST_FILENAME}/index.html -f
+  RewriteRule ^(.+[^/])$ %{REQUEST_URI}/ [R=301,L]
+
+  # Prazna mapa, zaostala nakon povučenog članka, mora vratiti našu 404
+  # stranicu, a ne Apachejev 403.
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteCond %{REQUEST_FILENAME}/index.html !-f
+  RewriteRule ^ - [R=404,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+
+  # HTML se uvijek provjerava nakon objave.
+  Header always set Cache-Control "public, max-age=0, must-revalidate" "expr=%{REQUEST_URI} =~ m#(?:/|\.html)$#"
+  # styles.css i main.js nemaju otisak u imenu, pa se ne smiju dugo keširati;
+  # provjera uz ETag ionako vraća 304 kad se nisu promijenili.
+  Header always set Cache-Control "public, max-age=0, must-revalidate" "expr=%{REQUEST_URI} =~ m#\.(?:css|js)$#"
+  # Fontovi su nepromjenjivi i smiju stajati u kešu godinu dana.
+  Header always set Cache-Control "public, max-age=31536000, immutable" "expr=%{REQUEST_URI} =~ m#^/fonts/#"
+</IfModule>

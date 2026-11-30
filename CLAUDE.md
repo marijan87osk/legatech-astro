@@ -116,9 +116,41 @@ rejected. **Do not unify the homepage with the service pages.**
 
 `astro.config.mjs` `site` drives canonical tags, `og:url`, `og:image`, JSON-LD and
 `sitemap.xml`. The live site has always canonicalised to non-www, so changing this
-would flip the canonical host on 60 indexed URLs. `public/.htaccess` also 301s
-`www` → non-www. **Requires non-www to be the primary domain in SiteGround**, or the
-two redirects fight and loop.
+would flip the canonical host on 60 indexed URLs.
+
+**Confirmed against production.** Enforcement lives in `.htaccess`, not in SiteGround's
+panel, so there is no server-level redirect to fight with:
+
+```apache
+RewriteCond %{HTTPS} !=on [OR]
+RewriteCond %{HTTP_HOST} !^legatech\.hr$ [NC]
+RewriteRule ^ https://legatech.hr%{REQUEST_URI} [R=301,L,NE]
+```
+
+One rule covers both HTTPS and non-www in a single hop, and its destination satisfies
+both conditions so it cannot loop.
+
+### `.htaccess` is inherited from production — don't thin it out
+
+`public/.htaccess` was rebuilt from the live file. It carries things this project never
+had and which would be silently lost on deploy:
+
+- **Redirects for the WordPress-era URLs**: `/naslovna/`, `/o-meni/`,
+  `/izrada-web-trgovine/`, `/izrada-web-stranica/`, `/seo-optimizacija/`, plus
+  `/robots-xml-sitemap/` returning `410 Gone`. These are not in any sitemap; the only
+  record of them is this file. Deleting them drops links that still point at the old site.
+- `ErrorDocument` for **404 and 410**.
+- Trailing-slash redirect, and a rule making an empty leftover directory return the custom
+  404 instead of Apache's 403.
+- Security headers: `nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`,
+  HSTS for a year.
+
+**One rule was deliberately changed.** Production marks `/_next/static/` immutable for a
+year, which is safe because Next fingerprints those filenames. This site serves
+`/styles.css` and `/main.js` **unfingerprinted**, so the same rule would pin stale CSS and
+JS in browsers after every deploy. They now revalidate instead (ETags still give 304s),
+and only `/fonts/` keeps the one-year immutable cache. If assets ever gain content hashes,
+revisit this.
 
 ### Sitemap: articles come from markdown, not `rute.ts`
 
@@ -249,7 +281,12 @@ reintroduce the WordPress sync.
   rewrites extensionless relative imports into a mirror in the OS temp dir for this
   reason — don't move that mirror inside the repo.
 - **`.htaccess` does survive the build** into `dist/` (verified). If Apache config is
-  changed, re-verify: without it both the 404 page and the redirects are gone.
+  changed, re-verify: without it the 404 page, every legacy redirect and the canonical
+  host rule are all gone.
+- **Production `public_html` still holds WordPress leftovers** — `wp-content/`,
+  `wp-includes/`, plus a stray `homepage-concept/` and `Default.html`. The deploy script
+  only removes files listed in its own `.legatech-manifest`, so these survive every
+  release. Harmless but worth clearing by hand at cutover.
 - `@astrojs/compiler`'s `transform()` can validate `.astro` files without a full build —
   useful when rollup is unavailable.
 - **The contact endpoint validates far more than the form does** — see above. Test changes
@@ -271,9 +308,11 @@ Remaining:
 
 - [ ] Create the GitHub `production` environment and its secrets (see Deployment), and set
       the `SITEGROUND_SITE_URL` variable. Restrict the environment to `main`.
-- [ ] Confirm **non-www** is the primary domain in SiteGround (see Canonical host), or the
-      `.htaccess` redirect fights the server's and loops.
-- [ ] Confirm `private/legatech-contact.php` and `.legatech-environment` still sit next to
-      the production `public_html` — the deploy aborts without them.
+- [x] **Non-www confirmed.** Enforced in `.htaccess`, not in SiteGround's panel, so there
+      is nothing to conflict with.
+- [x] **`private/legatech-contact.php` and `.legatech-environment` both verified present**
+      next to the production `public_html`.
+- [ ] Optional at cutover: remove `wp-content/`, `wp-includes/`, `homepage-concept/` and
+      `Default.html` from `public_html` (see Gotchas).
 - [ ] Run the workflow manually from `main`, then send one real enquiry through the live
       form and confirm the email arrives.
