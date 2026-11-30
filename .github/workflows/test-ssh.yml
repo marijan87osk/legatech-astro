@@ -135,6 +135,9 @@ jobs:
               exit 1
             fi
             echo "  ✓ ssh-agent je primio ključ"
+            # Bez ovoga sljedeći korak nema agenta i dobije "Permission denied
+            # (publickey)" iako je ključ uredan. Deploy radi isto.
+            printf 'SSH_AUTH_SOCK=%s\nSSH_AGENT_PID=%s\n' "$SSH_AUTH_SOCK" "$SSH_AGENT_PID" >> "$GITHUB_ENV"
           fi
 
           {
