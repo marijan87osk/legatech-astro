@@ -340,6 +340,15 @@ generic failure, so "description too short" reaches the visitor.
   tests the release marker, homepage, `/api/contact.php` returning `405` JSON, `/blog/`,
   `/sitemap.xml`, a real `404`, and the Osijek `301`. **Any failure rolls back.**
 
+**`.github/workflows/test-ssh.yml` checks the connection without deploying.** Manual
+`workflow_dispatch`, read-only — it never uploads and never writes on the server. It
+separates the failure modes that matter: secrets missing or malformed; key unreadable
+versus key fine but passphrase wrong (it reads `ssh-keygen`'s stderr for
+`incorrect passphrase`, and rejects CRLF line endings); then host-key mismatch versus
+auth refusal versus timeout. Reference sizes for an ed25519 key: 387 bytes / 7 lines
+unencrypted, 444 / 8 encrypted. Run this before any deploy after a credential change —
+it costs 20 seconds and a failed deploy costs a rollback.
+
 Requires a GitHub `production` environment with `SITEGROUND_SSH_HOST`, `_PORT`, `_USER`,
 `_PRIVATE_KEY`, `_KEY_PASSPHRASE` (if the key is encrypted), `SITEGROUND_KNOWN_HOSTS`,
 `SITEGROUND_DEPLOY_PATH` (absolute, ending `/public_html`), plus repository variable
@@ -397,11 +406,12 @@ Remaining:
 
 - [x] GitHub `production` environment created, restricted to the `main` branch, with
       variable `SITEGROUND_SITE_URL=https://legatech.hr`.
-- [ ] Add the seven environment **secrets** — only the owner can, they are credentials:
-      `SITEGROUND_SSH_HOST`, `_PORT`, `_USER`, `_PRIVATE_KEY`, `_KEY_PASSPHRASE`
-      (omit if the key has none), `SITEGROUND_KNOWN_HOSTS`, `SITEGROUND_DEPLOY_PATH`.
-      The path must be absolute and end in `/public_html`; the workflow rejects anything
-      else before it connects.
+- [x] **All seven environment secrets added and verified working.** Confirmed by the
+      `Test SSH connection` workflow: key opens, agent accepts it, connection succeeds,
+      `public_html` is writable, `private/legatech-contact.php` present and
+      `.legatech-environment` reads `production`. The first attempt failed because
+      `SITEGROUND_SSH_KEY_PASSPHRASE` did not match the key; the key itself was always
+      intact. The key is still an encrypted ed25519 (444 bytes, 8 lines).
 - [x] **Non-www confirmed.** Enforced in `.htaccess`, not in SiteGround's panel, so there
       is nothing to conflict with.
 - [x] **`private/legatech-contact.php` and `.legatech-environment` both verified present**
