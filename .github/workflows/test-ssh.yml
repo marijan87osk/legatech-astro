@@ -168,7 +168,27 @@ jobs:
           set -u
           put="$1"
           roditelj="$(dirname "$put")"
-          test -d "$put"  && echo "✓ $put postoji" || { echo "✗ $put NE postoji"; exit 1; }
+          test -d "$put"  && echo "✓ public_html postoji" || { echo "✗ public_html NE postoji"; exit 1; }
+          # Deploy odbija putanju koja nije kanonska (symlink bilo gdje u putanji).
+          # Korisničko ime se maskira jer je repozitorij javan.
+          maskiraj() { echo "$1" | sed -E 's|^(/[^/]+/)[^/]+|\1***|'; }
+          rp="$(realpath -e -- "$put" 2>/dev/null || echo "")"
+          if [ -z "$rp" ]; then
+            echo "✗ realpath ne može razriješiti putanju"
+          elif [ "$rp" = "$put" ]; then
+            echo "✓ putanja je kanonska — deploy je prihvaća"
+          else
+            echo "✗ putanja NIJE kanonska, deploy je odbija"
+            echo "   postavljeno: $(maskiraj "$put")"
+            echo "   kanonski:    $(maskiraj "$rp")"
+            echo "   -> postavite SITEGROUND_DEPLOY_PATH na kanonski oblik"
+          fi
+          if [ -L "$put" ]; then echo "   napomena: sam public_html je symlink"; fi
+          d="$put"
+          while [ "$d" != "/" ]; do
+            if [ -L "$d" ]; then echo "   symlink u putanji: $(maskiraj "$d")"; fi
+            d="$(dirname "$d")"
+          done
           test -w "$put"  && echo "✓ imamo pravo pisanja u public_html" || echo "✗ nemamo pravo pisanja u public_html"
           test -f "$roditelj/private/legatech-contact.php" \
             && echo "✓ private/legatech-contact.php na mjestu" \
