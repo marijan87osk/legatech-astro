@@ -216,9 +216,24 @@ browser instead of hand-rolled JS. Matches the existing consent dialog pattern.
 
 - Appears at ≤900px, exactly where `.nav__links` is hidden.
 - Group order is `// usluge` → `// stranica` → `// kontakt`, set by the owner.
-  `Radovi` is deliberately **not** in the mobile menu.
+  `Radovi` is not there either — it is no longer in `site.navigacija` at all
+  (see below).
 - The header CTA is hidden only at ≤640px, where the contact dock takes over. Between
   641–900px both the CTA and the menu button show, because the dock is not visible there.
+
+### `Radovi` is out of the navigation, but the pages stay
+
+The owner asked for `Radovi` (`/projekti/`) to come out of the header, the mobile
+menu and the footer. All three read `site.navigacija`, so the entry was removed
+there once rather than filtered per component.
+
+**The pages are untouched.** `/projekti/` and the six case studies still build,
+still carry their production SEO records, and still sit in `rute.ts` and the
+sitemap, so nothing gets deindexed. What they lost is internal links: the only
+remaining paths to `/projekti/` are the 404 page's suggestion tiles and the
+"Svi projekti" link at the foot of each case study. The homepage `Radovi` section
+links to the clients' own sites, not to `/projekti/`. If those pages should keep
+their internal link equity, add a link from the homepage or a service page.
 
 ### Dialog CSS must be scoped to `[open]`
 

@@ -8,10 +8,9 @@ const tekuca = (href: string) =>
   !href.includes("#") && (href === put || (href !== "/" && put.startsWith(href)));
 
 const usluge = site.navigacija.find((s) => s.pod)?.pod ?? [];
-// U izborniku usluge idu prve. Ispod njih stoje preostale stranice: bez skupine
-// usluga, koja je već razlistana, i bez Radova. Nova stavka u navigaciji
-// pojavit će se ovdje sama.
-const ostalo = site.navigacija.filter((s) => !s.pod && s.href !== "/projekti/");
+// U izborniku usluge idu prve. Ispod njih stoje preostale stranice, bez skupine
+// usluga koja je već razlistana. Nova stavka u navigaciji pojavit će se ovdje sama.
+const ostalo = site.navigacija.filter((s) => !s.pod);
 ---
 <header class="nav">
   <a class="nav__mark" href="/" aria-label="Legatech, početna">legatech<span class="caret" aria-hidden="true"></span></a>

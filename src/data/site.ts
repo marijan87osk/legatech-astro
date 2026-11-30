@@ -43,8 +43,9 @@ export const site = {
   ],
 
   // Glavna navigacija. Stavka s poljem "pod" otvara podmeni usluga.
+  // Radovi (/projekti/) su izvađeni iz navigacije na zahtjev vlasnika. Stranice i
+  // studije slučaja i dalje postoje i stoje u sitemapu; samo ih izbornik ne nosi.
   navigacija: [
-    { href: "/projekti/", tekst: "Radovi" },
     {
       href: "/#usluge",
       tekst: "Usluge",
