@@ -1,0 +1,32 @@
+---
+import Osnova from "../layouts/Osnova.astro";
+import Zaglavlje from "../components/Zaglavlje.astro";
+import UslugaHero from "../components/UslugaHero.astro";
+import Nastavak from "../components/Nastavak.astro";
+import Kontakt from "../components/Kontakt.astro";
+import Podnozje from "../components/Podnozje.astro";
+import Traka from "../components/Traka.astro";
+
+const dalje = [
+  { href: "/", scena: "stranice", naslov: "Naslovnica", opis: "Usluge, radovi i način rada na jednom mjestu." },
+  { href: "/projekti/", scena: "izlog", naslov: "Projekti", opis: "Stvarni projekti, od početnog izazova do rješenja." },
+  { href: "/cjenik/", scena: "shop", naslov: "Cjenik", opis: "Početne cijene svih usluga i dodatnih opcija." },
+];
+---
+<Osnova naslov="Stranica nije pronađena | Legatech" opis="Tražena stranica ne postoji ili je premještena.">
+  <Zaglavlje />
+  <main id="sadrzaj">
+    <UslugaHero
+      naslov="Ova stranica"
+      naglasak="ne postoji."
+      lede="Adresa je možda promijenjena ili pogrešno upisana. Krenite s naslovnice ili pogledajte projekte i cjenik."
+      crumb="404"
+      scena="prijenos"
+      oznaka="greška 404"
+    />
+    <Nastavak lista={dalje} oznaka="krenite odavde" />
+    <Kontakt />
+  </main>
+  <Podnozje />
+  <Traka />
+</Osnova>

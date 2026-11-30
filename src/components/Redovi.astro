@@ -1,0 +1,24 @@
+---
+// Popis u redovima s vlasuljama, po uzoru na "what you get" s referentne stranice.
+// Svaki red nosi tekst, a neobavezno i mono oznaku desno.
+const { id, naslov, naglasak, uvod, stavke, napomena } = Astro.props;
+---
+<section class="usluga" aria-labelledby={id}>
+  <div class="section-head">
+    <h2 id={id}>{naslov} <em>{naglasak}</em></h2>
+    {uvod && <p>{uvod}</p>}
+  </div>
+  <ul class="redovi">
+    {stavke.map((s) => (
+      <li class="red">
+        <span class="red__bar mono" aria-hidden="true">//</span>
+        <span class="red__tekst">
+          <b>{s.naslov}</b>
+          {s.opis && <span>{s.opis}</span>}
+        </span>
+        {s.oznaka && <span class="red__oznaka mono">{s.oznaka}</span>}
+      </li>
+    ))}
+  </ul>
+  {napomena && <p class="usluga__note">{napomena}</p>}
+</section>

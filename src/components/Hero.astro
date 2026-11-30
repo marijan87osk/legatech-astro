@@ -1,0 +1,31 @@
+---
+import { site } from "../data/site";
+import Ikona from "./Ikona.astro";
+---
+<section class="hero" aria-labelledby="naslov">
+  <canvas class="hero__grid" data-grid aria-hidden="true"></canvas>
+  <div class="hero__lead">
+    <h1 id="naslov">Izrada web stranica i web shopova <em>u Osijeku.</em></h1>
+    <p class="hero__lede">Izrađujem web stranice i web shopove, radim SEO optimizaciju i održavam stranice za obrte i tvrtke iz Osijeka i cijele Hrvatske. Radim samostalno: razgovarate izravno s osobom koja radi vašu stranicu, a cijenu i rok dogovorimo prije početka.</p>
+    <div class="hero__actions">
+      <a class="pill pill--flare" href="#kontakt">Zatražite ponudu</a>
+      <a class="pill pill--line" href={site.kontakt.telefonHref}>
+        <Ikona naziv="telefon" />
+        Nazovite
+      </a>
+      <a class="pill pill--line" href={site.kontakt.whatsapp} target="_blank" rel="noopener">
+        <Ikona naziv="whatsapp" />
+        WhatsApp
+      </a>
+    </div>
+  </div>
+
+  <figure class="hero__art">
+    <canvas class="bridge" data-bridge width="640" height="640" role="img" aria-label="Pješački most preko Drave u Osijeku, iscrtan sitnim kvadratićima"></canvas>
+  </figure>
+
+  <div class="hero__foot mono">
+    <p class="status"><span class="status__dot" aria-hidden="true"></span>{site.lokacija} · <time data-clock>--:--</time></p>
+    <a class="hero__scroll" href="#radovi">Pogledajte radove <Ikona naziv="dolje" /></a>
+  </div>
+</section>

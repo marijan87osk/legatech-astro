@@ -1,0 +1,36 @@
+---
+// Studije slučaja: problem, rješenje i potvrđeni ishod.
+import { studije as zadane } from "../data/usluga-cijena";
+import Ikona from "./Ikona.astro";
+
+const {
+  lista = zadane,
+  naslov = "Različite početne situacije,",
+  naglasak = "ista uloga weba.",
+  uvod = "Potvrđen opseg rada i konkretna poslovna uloga stranice.",
+} = Astro.props;
+---
+<section class="usluga" aria-labelledby="studije-naslov">
+  <div class="section-head">
+    <h2 id="studije-naslov">{naslov} <em>{naglasak}</em></h2>
+    {uvod && <p>{uvod}</p>}
+  </div>
+  <div class="studije">
+    {lista.map((s) => (
+      <article class="studija">
+        <figure class="studija__fig" data-dots-zone aria-hidden="true">
+          <canvas class="render" data-dots={s.scena} aria-hidden="true"></canvas>
+        </figure>
+        <div class="studija__body">
+          <p class="studija__oznaka mono">// {s.oznaka}</p>
+          <h3>{s.veza ? <a class="tile__link" href={s.veza}>{s.klijent} <Ikona naziv="strelica-desno" malo /></a> : s.klijent}</h3>
+          <dl class="studija__dl">
+            <dt class="mono">problem</dt><dd>{s.problem}</dd>
+            <dt class="mono">rješenje</dt><dd>{s.rjesenje}</dd>
+            <dt class="mono">potvrđen ishod</dt><dd><b>{s.ishod}</b> {s.ishodOpis}</dd>
+          </dl>
+        </div>
+      </article>
+    ))}
+  </div>
+</section>

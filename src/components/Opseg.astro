@@ -1,0 +1,20 @@
+---
+// Popis onoga što ulazi u izradu, uz prikaz uz bok.
+import { opseg } from "../data/usluga-stranice";
+import Ikona from "./Ikona.astro";
+---
+<section class="usluga" aria-labelledby="opseg-naslov">
+  <div class="usluga__split" data-dots-zone>
+    <div>
+      <div class="section-head">
+        <h2 id="opseg-naslov">Što ulazi <em>u izradu.</em></h2>
+      </div>
+      <ul class="checks">{opseg.map((s) => <li>{s}</li>)}</ul>
+      <p class="usluga__note mono">// opseg prilagođavam poslu. obrt, stručna usluga i manja tvrtka ne trebaju isti sadržaj.</p>
+      <p class="about__links"><a href="#kontakt">Zatražite ponudu <Ikona naziv="strelica-desno" /></a></p>
+    </div>
+    <figure class="usluga__art" aria-hidden="true">
+      <canvas class="render" data-dots="stranice" aria-hidden="true"></canvas>
+    </figure>
+  </div>
+</section>

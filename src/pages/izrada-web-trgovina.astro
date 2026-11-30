@@ -1,0 +1,191 @@
+---
+import Osnova from "../layouts/Osnova.astro";
+import Zaglavlje from "../components/Zaglavlje.astro";
+import UslugaHero from "../components/UslugaHero.astro";
+import Blok from "../components/Blok.astro";
+import Redovi from "../components/Redovi.astro";
+import Matrica from "../components/Matrica.astro";
+import Brojevi from "../components/Brojevi.astro";
+import Studije from "../components/Studije.astro";
+import Paketi from "../components/Paketi.astro";
+import Iskustva from "../components/Iskustva.astro";
+import Nastavak from "../components/Nastavak.astro";
+import Pitanja from "../components/Pitanja.astro";
+import Kontakt from "../components/Kontakt.astro";
+import Podnozje from "../components/Podnozje.astro";
+import Traka from "../components/Traka.astro";
+import {
+  stranica, ocekivanja, ocekivanjaNapomena, zaKoga, problemi, dobivate, katalog,
+  putStupci, put, sustavi, seoShop, studijeShop, proces, paketiShop, paketiShopNapomena,
+  faktori, zasto, pitanjaShop, nastavakShop,
+} from "../data/usluga-trgovina";
+
+const sidra = [
+  { href: "#za-koga", tekst: "Za koga je usluga" },
+  { href: "#dobivate", tekst: "Što dobivate" },
+  { href: "#katalog", tekst: "Struktura kataloga" },
+  { href: "#paketi", tekst: "Paketi i cijene" },
+  { href: "#pitanja", tekst: "Česta pitanja" },
+];
+---
+<Osnova naslov={stranica.naslov} opis={stranica.opis}>
+  <Zaglavlje />
+  <main id="sadrzaj">
+    <UslugaHero
+      naslov={stranica.h1}
+      naglasak={stranica.h1Naglasak}
+      lede={stranica.lede}
+      crumb={stranica.crumb}
+      scena="shop"
+      oznaka="woocommerce trgovine"
+      sidra={sidra}
+      cijena={stranica.cijena}
+      cijenaOznaka={stranica.cijenaOznaka}
+      cijenaNapomena={stranica.cijenaNapomena}
+    />
+
+    <Blok
+      id="za-koga"
+      oznaka="01 · za koga je usluga"
+      naslov="Online prodaja treba odgovarati načinu"
+      naglasak="na koji stvarno poslujete."
+      problem="Web trgovina ima smisla kada kupcima olakšava odluku, a vama smanjuje ručni rad i nejasnoće oko narudžbi."
+      lista={zaKoga}
+      listaNaslov="za koga je usluga"
+      scena="shop"
+      tocka={{ x: "44%", y: "47%", tekst: "woocommerce", duz: "3rem" }}
+      figura="fig. 01 · košarica"
+    />
+
+    <Blok
+      id="dobivate"
+      oznaka="02 · što dobivate"
+      naslov="Cijeli prodajni sustav, ne samo"
+      naglasak="katalog proizvoda."
+      lista={dobivate}
+      scena="izlog"
+      tocka={{ x: "44%", y: "52%", tekst: "košarica i blagajna", duz: "3rem" }}
+      figura="fig. 02 · izlog"
+      dokaz={{ tekst: "KRIÉ · custom dvojezična web trgovina", href: "#studije" }}
+    />
+
+    <Blok
+      id="katalog"
+      oznaka="03 · struktura kataloga"
+      naslov="Dobar katalog odgovara"
+      naglasak="i kupcu i operativi."
+      problem="Struktura mora pomoći pronalaženju proizvoda, ali i ostati dosljedna kada dodajete nove artikle, varijacije i zalihe."
+      lista={katalog.map((g) => ({ naslov: g.naslov, opis: g.ishod }))}
+      listaNaslov="struktura kataloga"
+      scena="prijenos"
+      tocka={{ x: "44%", y: "56%", tekst: "varijacije", duz: "3rem" }}
+      figura="fig. 03 · katalog"
+    />
+
+    <Blok
+      id="sustavi"
+      oznaka="04 · plaćanje, dostava i sustavi"
+      naslov="Plaćanje, dostava i sustavi"
+      naglasak="moraju raditi kao cjelina."
+      problem="Osnovne metode ovise o paketu, a vanjske i složenije integracije definiraju se nakon tehničke provjere."
+      lista={sustavi.map((g) => ({ naslov: g.naslov, opis: g.ishod }))}
+      listaNaslov="što se povezuje"
+      scena="stranice"
+      tocka={{ x: "44%", y: "50%", tekst: "monri wspay", duz: "3rem" }}
+      figura="fig. 04 · integracije"
+    />
+
+    <Blok
+      id="seo"
+      oznaka="05 · seo trgovine"
+      naslov="SEO trgovine počinje prije"
+      naglasak="unosa prvog proizvoda."
+      problem="Kategorije, filteri, URL adrese i podaci proizvoda planiraju se prije nego što katalog postane velik i teško promjenjiv."
+      lista={seoShop}
+      scena="seo"
+      tocka={{ x: "44%", y: "48%", tekst: "google merchant center", duz: "3rem" }}
+      figura="fig. 05 · vidljivost"
+    />
+
+    <Matrica
+      id="put-naslov"
+      naslov="Svaki korak mora odgovoriti"
+      naglasak="na drugo pitanje kupca."
+      uvod="Pregled odluka koje oblikuju iskustvo kupnje, od pronalaska proizvoda do potvrde narudžbe."
+      stupci={putStupci}
+      redovi={put}
+    />
+
+    <Redovi
+      id="problemi-naslov"
+      naslov="Prepoznajmo gdje kupnja ili"
+      naglasak="upravljanje zapinju."
+      uvod="Svaki problem povezujemo s konkretnim smjerom rješenja i njegovom poslovnom vrijednošću."
+      stavke={problemi}
+    />
+
+    <Brojevi
+      id="proces-naslov"
+      naslov="Od kataloga do prve"
+      naglasak="testne narudžbe."
+      uvod="Svaka faza priprema sljedeću, a kupovni proces provjerava se prije javne objave."
+      koraci={[0, 2, 3, 7].map((i) => proces[i])}
+    />
+
+    <div id="studije">
+      <Studije
+        lista={studijeShop}
+        naslov="Od prodajnog problema do"
+        naglasak="jasnijeg sustava kupnje."
+        uvod="KRIÉ je dobio potpuno prilagođenu dvojezičnu trgovinu, povezanu s plaćanjem i domaćom te međunarodnom dostavom."
+      />
+    </div>
+
+    <Paketi
+      lista={paketiShop}
+      napomena={paketiShopNapomena}
+      naslov="Opseg raste zajedno s katalogom"
+      naglasak="i prodajnim procesom."
+      uvod="Rok izrade definira se individualnom ponudom nakon pregleda proizvoda, materijala, plaćanja, dostave i integracija."
+      opis="Usporedba paketa izrade web trgovina"
+    />
+
+    <Redovi
+      id="faktori-naslov"
+      naslov="Što utječe na konačnu"
+      naglasak="cijenu trgovine."
+      uvod="Najveću razliku ne stvara samo broj stranica, nego količina podataka i poslovnih pravila koja trgovina mora podržati."
+      stavke={faktori}
+    />
+
+    <Iskustva />
+
+    <Redovi
+      id="zasto-naslov"
+      naslov="Tehnička trgovina mora ostati razumljiva"
+      naglasak="ljudima koji je vode."
+      uvod="Prodajni cilj, iskustvo kupca i svakodnevna administracija vode odluke prije dodatnih efekata i funkcionalnosti."
+      stavke={zasto}
+    />
+
+    <Redovi
+      id="ocekivanja-naslov"
+      naslov="Što možete očekivati"
+      naglasak="od web trgovine."
+      stavke={ocekivanja}
+      napomena={ocekivanjaNapomena}
+    />
+
+    <Pitanja
+      lista={pitanjaShop}
+      naslov="Važne odluke prije"
+      naglasak="prve prodaje."
+      uvod='Od proizvoda i plaćanja do održavanja, vlasništva i troškova vanjskih sustava. Ako ne pronađete odgovor, <a href="#kontakt">opišite ponudu</a>.'
+    />
+
+    <Nastavak lista={nastavakShop} oznaka="trgovina nastavlja rasti nakon objave" />
+    <Kontakt />
+  </main>
+  <Podnozje />
+  <Traka />
+</Osnova>

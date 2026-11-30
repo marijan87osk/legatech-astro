@@ -1,0 +1,82 @@
+---
+// Veliki obrazac za upit sa stranice kontakta: paket, osnovni podaci, usluga,
+// budžet i opis projekta. Kratki obrazac na ostalim stranicama ostaje u Kontakt.astro.
+import { site } from "../data/site";
+import Ikona from "./Ikona.astro";
+import { obrazac, paketi, usluge, budzeti } from "../data/kontakt";
+---
+<section class="contact" id="kontakt" aria-labelledby="upit-naslov">
+  <canvas class="contact__field" data-field aria-hidden="true"></canvas>
+  <div class="contact__card" id="upit">
+    <h2 id="upit-naslov">{obrazac.naslov} <em>{obrazac.naglasak}</em></h2>
+    <p class="contact__uvod">{obrazac.uvod}</p>
+    {obrazac.napomene.map((n) => <p class="contact__note mono">// {n}</p>)}
+
+    <p class="term__cmd mono" aria-hidden="true"><span class="term__dollar">$</span> novi-upit<span class="caret"></span></p>
+
+    <form class="form" action="/kontakt.php" method="post" novalidate data-form aria-label="Obrazac za upit">
+      <div class="prompt">
+        <label class="mono" for="paket"><span class="q q--soft" aria-hidden="true">?</span> paket <span class="opt">(nije obavezno)</span></label>
+        <select id="paket" name="paket">
+          {paketi.map((p) => <option value={p}>{p}</option>)}
+        </select>
+        <p class="prompt__hint mono">// {obrazac.paketNapomena}</p>
+      </div>
+
+      <div class="prompt">
+        <label class="mono" for="ime"><span class="q" aria-hidden="true">?</span> ime i prezime</label>
+        <input id="ime" name="ime" type="text" autocomplete="name" placeholder="Vaše ime" required aria-describedby="ime-greska" />
+        <p class="prompt__error" id="ime-greska" hidden>Upišite svoje ime.</p>
+      </div>
+
+      <div class="prompt">
+        <label class="mono" for="kontakt-polje"><span class="q" aria-hidden="true">?</span> e-mail adresa</label>
+        <input id="kontakt-polje" name="kontakt" type="email" autocomplete="email" placeholder="ime@tvrtka.hr" required aria-describedby="kontakt-greska" />
+        <p class="prompt__error" id="kontakt-greska" hidden>Upišite e-mail adresu da vam se mogu javiti.</p>
+      </div>
+
+      <div class="prompt">
+        <label class="mono" for="tvrtka"><span class="q q--soft" aria-hidden="true">?</span> naziv tvrtke ili obrta <span class="opt">(nije obavezno)</span></label>
+        <input id="tvrtka" name="tvrtka" type="text" autocomplete="organization" placeholder="Naziv poslovanja" />
+      </div>
+
+      <div class="prompt">
+        <label class="mono" for="usluga"><span class="q" aria-hidden="true">?</span> potrebna usluga</label>
+        <select id="usluga" name="usluga" required aria-describedby="usluga-greska">
+          {usluge.map((u, i) => <option value={i === 0 ? "" : u}>{u}</option>)}
+        </select>
+        <p class="prompt__error" id="usluga-greska" hidden>Odaberite uslugu ili „Nisam siguran”.</p>
+      </div>
+
+      <div class="prompt">
+        <label class="mono" for="budzet"><span class="q" aria-hidden="true">?</span> okvirni budžet</label>
+        <select id="budzet" name="budzet" required aria-describedby="budzet-greska">
+          {budzeti.map((b, i) => <option value={i === 0 ? "" : b}>{b}</option>)}
+        </select>
+        <p class="prompt__error" id="budzet-greska" hidden>Odaberite raspon ili „Nisam siguran”.</p>
+      </div>
+
+      <div class="prompt">
+        <label class="mono" for="poruka"><span class="q" aria-hidden="true">?</span> kratak opis projekta</label>
+        <textarea id="poruka" name="poruka" rows="4" minlength="20" maxlength="4000"
+          placeholder="Opišite čime se bavite, što trebate i koji rezultat želite postići."
+          required aria-describedby="poruka-greska poruka-pomoc"></textarea>
+        <p class="prompt__hint mono" id="poruka-pomoc">// {obrazac.opisNapomena}</p>
+        <p class="prompt__error" id="poruka-greska" hidden>Opišite projekt u barem 20 znakova.</p>
+      </div>
+
+      <div class="hp" aria-hidden="true">
+        <label for="web">Ne ispunjavati</label>
+        <input id="web" name="web" type="text" tabindex="-1" autocomplete="off" />
+      </div>
+
+      <div class="form__foot">
+        <button class="pill pill--flare form__submit" type="submit"><span data-label>Pošaljite upit</span> <Ikona naziv="posalji" /></button>
+        <p class="form__alt mono">// ili pišite na <a href={`mailto:${site.kontakt.email}`}>{site.kontakt.email}</a></p>
+      </div>
+      <p class="form__status mono" role="status" aria-live="polite" data-status></p>
+    </form>
+
+    <p class="contact__note mono">// {obrazac.privatnost}</p>
+  </div>
+</section>

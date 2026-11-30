@@ -1,0 +1,69 @@
+---
+import Osnova from "../../layouts/Osnova.astro";
+import Zaglavlje from "../../components/Zaglavlje.astro";
+import UslugaHero from "../../components/UslugaHero.astro";
+import Kontakt from "../../components/Kontakt.astro";
+import Podnozje from "../../components/Podnozje.astro";
+import Traka from "../../components/Traka.astro";
+import Ikona from "../../components/Ikona.astro";
+
+const moduli = import.meta.glob("./*.md", { eager: true });
+const clanci = Object.values(moduli)
+  .map((m: any) => ({ ...m.frontmatter, url: m.url }))
+  .sort((a, b) => (a.datum < b.datum ? 1 : -1));
+
+const teme = [...new Set(clanci.map((c) => c.kategorija))].sort();
+---
+<Osnova
+  naslov="Blog o web stranicama i SEO-u | Legatech"
+  opis="Praktični vodiči o izradi web stranica, SEO optimizaciji, web trgovinama i održavanju."
+>
+  <Zaglavlje />
+  <main id="sadrzaj">
+    <UslugaHero
+      naslov="Praktični odgovori"
+      naglasak="za bolji web."
+      lede="Jasno objašnjeni troškovi, SEO, prodaja i održavanje za vlasnike poslovanja."
+      crumb="blog"
+      scena="seo"
+    />
+
+    <section class="usluga" aria-labelledby="vodici-naslov">
+      <div class="section-head">
+        <h2 id="vodici-naslov">Svi <em>vodiči.</em></h2>
+        <p>Odaberite temu koja vam pomaže donijeti sljedeću odluku o webu.</p>
+      </div>
+
+      <div class="teme" data-teme>
+        <button class="cip mono is-odabrana" type="button" data-tema="sve">
+          <b>//</b>Sve teme <span>{clanci.length}</span>
+        </button>
+        {teme.map((t) => (
+          <button class="cip mono" type="button" data-tema={t}>
+            <b>//</b>{t} <span>{clanci.filter((c) => c.kategorija === t).length}</span>
+          </button>
+        ))}
+      </div>
+
+      <ol class="clanci">
+        {clanci.map((c, i) => (
+          <li class="clanak" data-kategorija={c.kategorija}>
+            <p class="clanak__n mono" aria-hidden="true">{String(i + 1).padStart(2, "0")}</p>
+            <div class="clanak__body">
+              <p class="clanak__oznaka mono">
+                <span>{c.kategorija}</span><span aria-hidden="true">·</span>
+                <span>{c.datumPrikaz}</span><span aria-hidden="true">·</span><span>{c.citanje}</span>
+              </p>
+              <h3><a class="tile__link" href={c.url + "/"}>{c.naslov} <Ikona naziv="strelica-desno" malo /></a></h3>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <p class="usluga__note mono" data-prazno hidden>// nema vodiča u ovoj temi</p>
+    </section>
+
+    <Kontakt />
+  </main>
+  <Podnozje />
+  <Traka />
+</Osnova>

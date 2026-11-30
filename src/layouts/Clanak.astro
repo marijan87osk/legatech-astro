@@ -1,0 +1,51 @@
+---
+// Okvir za članak bloga. Markdown datoteke u src/pages/blog koriste ovaj layout.
+import Osnova from "./Osnova.astro";
+import Zaglavlje from "../components/Zaglavlje.astro";
+import Podnozje from "../components/Podnozje.astro";
+import Traka from "../components/Traka.astro";
+import Kontakt from "../components/Kontakt.astro";
+import Ikona from "../components/Ikona.astro";
+
+const { frontmatter } = Astro.props;
+const f = frontmatter;
+---
+<Osnova naslov={`${f.naslov} | Legatech`} opis={f.opis}>
+  <Zaglavlje />
+  <main id="sadrzaj">
+    <section class="hero hero--usluga hero--dok" aria-labelledby="naslov">
+      <canvas class="hero__grid" data-grid aria-hidden="true"></canvas>
+      <div class="hero__lead">
+        <nav class="crumbs mono" aria-label="Putanja">
+          <a href="/">naslovna</a><span aria-hidden="true">/</span>
+          <a href="/blog/">blog</a><span aria-hidden="true">/</span><span>{f.kategorija.toLowerCase()}</span>
+        </nav>
+        <h1 id="naslov">{f.naslov}</h1>
+        {f.opis && <p class="hero__lede">{f.opis}</p>}
+        <p class="clanak__meta mono">
+          <span>{f.datumPrikaz}</span><span aria-hidden="true">·</span><span>{f.citanje}</span>
+        </p>
+      </div>
+    </section>
+
+    <article class="dok dok--clanak">
+      <div class="dok__body clanak__tekst">
+        <slot />
+      </div>
+    </article>
+
+    <section class="usluga" aria-labelledby="natrag-naslov">
+      <div class="section-head">
+        <h2 id="natrag-naslov">Trebate pomoć <em>oko svojeg weba?</em></h2>
+        <p>Opišite situaciju i javit ću se s konkretnim prijedlogom sljedećeg koraka.</p>
+      </div>
+      <p class="usluga__note">
+        <a class="tile__link" href="/blog/">Svi vodiči <Ikona naziv="strelica-desno" malo /></a>
+      </p>
+    </section>
+
+    <Kontakt />
+  </main>
+  <Podnozje />
+  <Traka />
+</Osnova>

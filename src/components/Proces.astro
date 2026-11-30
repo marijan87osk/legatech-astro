@@ -1,0 +1,44 @@
+---
+import { koraci } from "../data/koraci";
+import Ikona from "./Ikona.astro";
+---
+<section class="process" id="kako-radim" aria-labelledby="kako-naslov">
+  <div class="process__lead">
+    <h2 id="kako-naslov">Od prve poruke <em>do objave.</em></h2>
+    <p>Pet koraka, bez sastanaka radi sastanaka. Svaki stupac je tjedan, svaki kvadratić jedan radni dan.</p>
+    <div class="process__cta">
+      <a class="pill pill--flare" href="#kontakt">Zatražite ponudu</a>
+      <a class="process__more mono" href="#kontakt">// recite mi što trebate</a>
+    </div>
+  </div>
+
+  <div class="cal" data-cal>
+    <div class="cal__phases mono" aria-hidden="true"><span>dogovor</span><span>izrada</span><span></span><span></span><span>objava <Ikona naziv="strelica-dolje" malo /></span><span>nakon</span></div>
+    <div class="cal__grid" aria-hidden="true" data-cal-grid></div>
+    <div class="cal__weeks mono" aria-hidden="true"><span>tj. 1</span><span>tj. 2</span><span>tj. 3</span><span>tj. 4</span><span>tj. 5</span><span>nakon</span></div>
+    <p class="cal__status mono" aria-hidden="true">// <span data-cal-daywrap>dan <b data-cal-day>25</b> · </span><span data-cal-phase>objava</span></p>
+    <p class="cal__note mono">// primjer manje stranice. točan rok dobijete uz ponudu.</p>
+
+    <div class="cal__tabs" data-tabs>
+      <div class="cal__steps" role="tablist" aria-label="Koraci" hidden>
+        {koraci.map((k, i) => (
+          <button
+            role="tab"
+            id={`tab-${k.id}`}
+            aria-controls={k.id}
+            aria-selected={i === 0 ? "true" : "false"}
+            tabindex={i === 0 ? 0 : -1}
+          >
+            <span class="mono">{k.broj}</span> <span class="cal__name">{k.kratko}</span>
+          </button>
+        ))}
+      </div>
+      {koraci.map((k) => (
+        <div class="cal__panel" id={k.id} role="tabpanel" aria-labelledby={`tab-${k.id}`}>
+          <h3 class="cal__h">{k.broj} {k.ime}</h3>
+          <p>{k.opis}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

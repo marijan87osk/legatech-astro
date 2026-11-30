@@ -1,0 +1,60 @@
+---
+// Usporedna tablica i kartice paketa. Popis dolazi iz podataka pojedine usluge.
+import { paketi as zadani, paketiNapomena as zadanaNapomena } from "../data/usluga-cijena";
+import Ikona from "./Ikona.astro";
+
+const {
+  lista = zadani,
+  napomena = zadanaNapomena,
+  naslov = "Odaberite opseg koji",
+  naglasak = "odgovara ulozi weba.",
+  uvod = "Sve cijene predstavljaju početni okvir za unaprijed definiran opseg. Konačnu ponudu dobivate nakon kratkih konzultacija.",
+  opis = "Usporedba paketa izrade web stranica",
+} = Astro.props;
+---
+<section class="usluga" id="paketi" aria-labelledby="paketi-naslov">
+  <div class="section-head">
+    <h2 id="paketi-naslov">{naslov} <em>{naglasak}</em></h2>
+    <p>{uvod}</p>
+  </div>
+
+  <div class="ptable__wrap">
+    <p class="usluga__note mono" aria-hidden="true">// na manjem zaslonu tablicu možete pomaknuti vodoravno</p>
+    <table class="ptable">
+      <caption class="sr-only">{opis}</caption>
+      <thead>
+        <tr><th scope="col">Paket</th><th scope="col">Početna cijena</th><th scope="col">Osnovni opseg</th><th scope="col">Sljedeći korak</th></tr>
+      </thead>
+      <tbody>
+        {lista.map((p) => (
+          <tr>
+            <th scope="row">{p.ime}</th>
+            <td class="ptable__cijena">{p.cijena}</td>
+            <td>{p.tablicaOpseg}</td>
+            <td><a href="#kontakt">Upit za {p.ime} <Ikona naziv="strelica-desno" malo /></a></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <div class={lista.length > 3 ? "paketi paketi--cetiri" : "paketi"}>
+    {lista.map((p) => (
+      <article class={p.znacka ? "paket paket--istaknut" : "paket"}>
+        <p class="paket__znacka mono">{p.znacka}</p>
+        <h3>{p.ime}</h3>
+        <p class="paket__opis">{p.opis}</p>
+        <p class="paket__za mono">// {p.zaKoga}</p>
+        <p class="paket__cijena">{p.cijena}</p>
+        <a class="pill pill--flare pill--sm" href="#kontakt">Upit za {p.ime}</a>
+        <dl class="paket__meta mono">
+          {p.meta.map((m) => (<div><dt>{m.k}</dt><dd>{m.v}</dd></div>))}
+        </dl>
+        <p class="paket__h mono">// što paket uključuje</p>
+        <ul class="checks checks--sm">{p.opseg.map((s) => <li>{s}</li>)}</ul>
+      </article>
+    ))}
+  </div>
+
+  {napomena && <p class="usluga__note">{napomena}</p>}
+</section>

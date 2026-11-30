@@ -1,0 +1,21 @@
+---
+// Skupine: naslov, popis onoga što skupina pokriva i jedna rečenica o učinku.
+const { id, naslov, naglasak, uvod, skupine, napomena } = Astro.props;
+---
+<section class="usluga" aria-labelledby={id}>
+  <div class="section-head">
+    <h2 id={id}>{naslov} <em>{naglasak}</em></h2>
+    {uvod && <p>{uvod}</p>}
+  </div>
+  <ul class="grupe">
+    {skupine.map((g) => (
+      <li class="grupa">
+        <h3>{g.naslov}</h3>
+        <ul class="checks checks--sm">{g.lista.map((s) => <li>{s}</li>)}</ul>
+        {g.ishod && <p class="grupa__ishod">{g.ishod}</p>}
+        {g.oznaka && <p class="grupa__meta mono"><span>{g.oznaka}</span></p>}
+      </li>
+    ))}
+  </ul>
+  {napomena && <p class="usluga__note mono">{napomena}</p>}
+</section>

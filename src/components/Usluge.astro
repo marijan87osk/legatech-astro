@@ -1,0 +1,32 @@
+---
+import { kategorije, ploce } from "../data/usluge";
+import Ikona from "./Ikona.astro";
+---
+<section class="services" id="usluge" aria-labelledby="usluge-naslov">
+  <div class="section-head">
+    <h2 id="usluge-naslov">Četiri usluge, <em>jedna osoba za sve.</em></h2>
+    <p>Nova stranica ili web shop, prijenos ili redizajn postojećeg, SEO optimizacija da vas pronađu i održavanje da sve radi.</p>
+  </div>
+
+  <ul class="cats" aria-label="Usluge po vrsti" data-cats>
+    {kategorije.map((k) => (
+      <li>
+        <a href={k.href} data-cat={k.kat}><b>{k.ime}</b> <Ikona naziv="strelica-desno" /><span class="mono">{k.broj}</span></a>
+      </li>
+    ))}
+  </ul>
+
+  <ul class="tiles" data-tiles>
+    {ploce.map((p) => (
+      <li class="tile" id={p.id} data-cat={p.kat}>
+        <figure class="tile__fig" data-dots-zone aria-hidden="true">
+          <canvas class="render" data-dots={p.scena} aria-hidden="true"></canvas>
+          <figcaption class="mono">{p.figura}</figcaption>
+        </figure>
+        <h3>{p.href ? <a class="tile__link" href={p.href}>{p.naslov} <Ikona naziv="strelica-desno" malo /></a> : p.naslov}</h3>
+        <p>{p.opis}</p>
+        <p class="tile__meta mono"><span>{p.broj}</span><span>{p.oznaka}</span></p>
+      </li>
+    ))}
+  </ul>
+</section>

@@ -1,0 +1,145 @@
+---
+import Osnova from "../layouts/Osnova.astro";
+import Zaglavlje from "../components/Zaglavlje.astro";
+import UslugaHero from "../components/UslugaHero.astro";
+import Blok from "../components/Blok.astro";
+import Redovi from "../components/Redovi.astro";
+import Brojevi from "../components/Brojevi.astro";
+import Studije from "../components/Studije.astro";
+import Paketi from "../components/Paketi.astro";
+import Iskustva from "../components/Iskustva.astro";
+import Nastavak from "../components/Nastavak.astro";
+import Pitanja from "../components/Pitanja.astro";
+import Kontakt from "../components/Kontakt.astro";
+import Podnozje from "../components/Podnozje.astro";
+import Traka from "../components/Traka.astro";
+import {
+  stranica, ocekivanja, situacije, problemi, sustav, formati, tehnicke, slijed, zasto, pitanjaCijena, nastavak,
+} from "../data/usluga-cijena";
+
+const sidra = [
+  { href: "#za-koga", tekst: "Za koga je izrada" },
+  { href: "#opseg", tekst: "Što ulazi u izradu" },
+  { href: "#format", tekst: "Format usluge" },
+  { href: "#paketi", tekst: "Paketi i cijene" },
+  { href: "#pitanja", tekst: "Česta pitanja" },
+];
+---
+<Osnova naslov={stranica.naslov} opis={stranica.opis}>
+  <Zaglavlje />
+  <main id="sadrzaj">
+    <UslugaHero
+      naslov={stranica.h1}
+      naglasak={stranica.h1Naglasak}
+      lede={stranica.lede}
+      crumb={stranica.crumb}
+      scena="stranice"
+      oznaka="za male i srednje poduzetnike"
+      sidra={sidra}
+      cijena={stranica.cijena}
+      cijenaOznaka={stranica.cijenaOznaka}
+      cijenaNapomena={stranica.cijenaNapomena}
+    />
+
+    <Blok
+      id="za-koga"
+      oznaka="01 · za koga je izrada"
+      naslov="Web više ne odgovara"
+      naglasak="poslu koji danas vodite."
+      problem="Nova stranica ima smisla kada trenutna online prisutnost usporava povjerenje, upite ili daljnji rast."
+      lista={situacije}
+      listaNaslov="za koga je usluga"
+      scena="stranice"
+      tocka={{ x: "44%", y: "52%", tekst: "responzivan dizajn", duz: "3rem" }}
+      figura="fig. 01 · stranica"
+    />
+
+    <Blok
+      id="opseg"
+      oznaka="02 · što ulazi u izradu"
+      naslov="Cijeli sustav, ne samo"
+      naglasak="nekoliko lijepih ekrana."
+      lista={sustav}
+      scena="prijenos"
+      tocka={{ x: "44%", y: "44%", tekst: "google analytics 4", duz: "3rem" }}
+      figura="fig. 02 · opseg"
+    />
+
+    <Blok
+      id="format"
+      oznaka="03 · format usluge"
+      naslov="Format prati"
+      naglasak="poslovni zadatak."
+      problem="Ne treba svakom poslovanju isti broj stranica, sadržaja ili funkcionalnosti."
+      lista={formati}
+      listaNaslov="format prati zadatak"
+      scena="izlog"
+      tocka={{ x: "44%", y: "50%", tekst: "seo naslovi", duz: "3rem" }}
+      figura="fig. 03 · format"
+    />
+
+    <Blok
+      id="tehnika"
+      oznaka="04 · tehnički temelji"
+      naslov="Tehničke odluke imaju"
+      naglasak="poslovnu posljedicu."
+      lista={tehnicke}
+      scena="seo"
+      tocka={{ x: "44%", y: "46%", tekst: "strukturirani podaci", duz: "3rem" }}
+      figura="fig. 04 · temelji"
+    />
+
+    <Blok
+      id="problemi"
+      oznaka="05 · problemi i rješenja"
+      naslov="Prepoznajmo što web"
+      naglasak="trenutno koči."
+      lista={problemi}
+      listaNaslov="problemi i rješenja"
+      scena="odrzavanje"
+      tocka={{ x: "44%", y: "54%", tekst: "microsoft clarity", duz: "3rem" }}
+      figura="fig. 05 · dijagnoza"
+    />
+
+    <Brojevi
+      id="slijed-naslov"
+      naslov="Jasan slijed od prvog"
+      naglasak="razgovora do objave."
+      uvod="U svakom trenutku znate što radimo, što trebam od vas i što slijedi."
+      koraci={[0, 2, 3, 5].map((i) => slijed[i])}
+    />
+
+    <div id="studije"><Studije /></div>
+
+    <Paketi />
+    <Iskustva />
+
+    <Redovi
+      id="zasto-naslov"
+      naslov="Izravno s osobom"
+      naglasak="koja izrađuje vaš web."
+      uvod="Tehnologiju i dizajn prevodim u odluke koje možete razumjeti i povezati s poslovnim ciljem."
+      stavke={zasto}
+    />
+
+    <Redovi
+      id="ocekivanja-naslov"
+      naslov="Što možete očekivati"
+      naglasak="od izrade."
+      uvod="Konačan opseg, cijenu i rok potvrđujemo pisanom ponudom prije početka rada."
+      stavke={ocekivanja}
+    />
+
+    <Pitanja
+      lista={pitanjaCijena}
+      naslov="Važne informacije"
+      naglasak="prije početka."
+      uvod='Ako ne pronađete odgovor, opišite projekt i javit ću se s konkretnim sljedećim korakom. <a href="#kontakt">Pošaljite upit</a>.'
+    />
+
+    <Nastavak lista={nastavak} oznaka="ostale usluge" />
+    <Kontakt />
+  </main>
+  <Podnozje />
+  <Traka />
+</Osnova>

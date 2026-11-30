@@ -1,0 +1,196 @@
+---
+import Osnova from "../layouts/Osnova.astro";
+import Zaglavlje from "../components/Zaglavlje.astro";
+import UslugaHero from "../components/UslugaHero.astro";
+import Blok from "../components/Blok.astro";
+import Redovi from "../components/Redovi.astro";
+import Matrica from "../components/Matrica.astro";
+import Brojevi from "../components/Brojevi.astro";
+import Studije from "../components/Studije.astro";
+import Paketi from "../components/Paketi.astro";
+import Cijene from "../components/Cijene.astro";
+import Iskustva from "../components/Iskustva.astro";
+import Nastavak from "../components/Nastavak.astro";
+import Pitanja from "../components/Pitanja.astro";
+import Kontakt from "../components/Kontakt.astro";
+import Podnozje from "../components/Podnozje.astro";
+import Traka from "../components/Traka.astro";
+import {
+  stranica, ocekivanja, ocekivanjaNapomena, zaKoga, rizikStupci, rizici, ukljuceno,
+  backup, ritam, izmjeneZadaci, izmjenePaketi, izmjeneNapomena, putZahtjeva,
+  studijeOdrzavanje, paketiCare, paketiCareNapomena, pojedinacno, pojedinacnoNapomena,
+  zasto, pitanjaCare, nastavakCare,
+} from "../data/usluga-odrzavanje";
+
+const sidra = [
+  { href: "#za-koga", tekst: "Za koga je održavanje" },
+  { href: "#ukljuceno", tekst: "Što je uključeno" },
+  { href: "#backup", tekst: "Sigurnosne kopije" },
+  { href: "#paketi", tekst: "Paketi i cijene" },
+  { href: "#pitanja", tekst: "Česta pitanja" },
+];
+---
+<Osnova naslov={stranica.naslov} opis={stranica.opis}>
+  <Zaglavlje />
+  <main id="sadrzaj">
+    <UslugaHero
+      naslov={stranica.h1}
+      naglasak={stranica.h1Naglasak}
+      lede={stranica.lede}
+      crumb={stranica.crumb}
+      scena="odrzavanje"
+      oznaka="mjesečni paketi i pojedinačni zahvati"
+      sidra={sidra}
+      cijena={stranica.cijena}
+      cijenaOznaka={stranica.cijenaOznaka}
+      cijenaNapomena={stranica.cijenaNapomena}
+    />
+
+    <Blok
+      id="za-koga"
+      oznaka="01 · za koga je održavanje"
+      naslov="Web je važan, ali njegovo"
+      naglasak="održavanje nije vaš posao."
+      problem="Mjesečni paket ima smisla kada web podržava prodaju, upite ili svakodnevni rad, a nemate osobu koja će redovito pratiti tehničko stanje."
+      lista={zaKoga}
+      listaNaslov="za koga je usluga"
+      scena="odrzavanje"
+      tocka={{ x: "44%", y: "50%", tekst: "wordpress", duz: "3rem" }}
+      figura="fig. 01 · alat"
+    />
+
+    <Blok
+      id="ukljuceno"
+      oznaka="02 · što održavanje uključuje"
+      naslov="Tehnička briga sastoji se od"
+      naglasak="više povezanih provjera."
+      problem="Točan ritam i opseg ovise o paketu, važnosti weba i funkcionalnostima koje treba pratiti."
+      lista={ukljuceno}
+      scena="stranice"
+      tocka={{ x: "44%", y: "46%", tekst: "sigurnosne kopije", duz: "3rem" }}
+      figura="fig. 02 · provjere"
+      dokaz={{ tekst: "Odvjetnički ured Balaž · SEO i održavanje postojećeg weba", href: "#studije" }}
+    />
+
+    <Blok
+      id="backup"
+      oznaka="03 · sigurnosne kopije"
+      naslov="Backup vrijedi tek kada iz njega"
+      naglasak="možete sigurno vratiti web."
+      problem="Kopija na istom mjestu nije dovoljna zaštita. Važni su učestalost, odvojena pohrana i odluka koju verziju treba vratiti."
+      lista={backup}
+      listaNaslov="lanac sigurnosne kopije"
+      scena="prijenos"
+      tocka={{ x: "44%", y: "52%", tekst: "vanjska pohrana", duz: "3rem" }}
+      figura="fig. 03 · kopija"
+    />
+
+    <Blok
+      id="ritam"
+      oznaka="04 · ritam provjera"
+      naslov="Ritam provjera prati"
+      naglasak="važnost weba."
+      problem="Jednostavna prezentacijska stranica i aktivna trgovina nemaju isti rizik ni potrebu za istom učestalošću."
+      lista={ritam.map((r) => ({ naslov: `${r.naslov} · ${r.oznaka}`, opis: r.opis }))}
+      listaNaslov="učestalost po paketu"
+      scena="izlog"
+      tocka={{ x: "44%", y: "48%", tekst: "woocommerce", duz: "3rem" }}
+      figura="fig. 04 · ritam"
+    />
+
+    <Blok
+      id="izmjene"
+      oznaka="05 · manje izmjene"
+      naslov="Svakodnevni zahvati ne trebaju"
+      naglasak="postati novi projekt."
+      problem="Odabrani paketi uključuju vrijeme za manje sadržajne ili tehničke zadatke unutar postojećeg sustava."
+      lista={izmjeneZadaci}
+      listaNaslov="što ulazi u uključeno vrijeme"
+      scena="shop"
+      tocka={{ x: "44%", y: "52%", tekst: "smtp", duz: "3rem" }}
+      figura="fig. 05 · izmjene"
+    />
+
+    <Matrica
+      id="rizici-naslov"
+      naslov="Problem je lakše riješiti kada"
+      naglasak="ga uočimo na vrijeme."
+      uvod="Za svaki rizik znate kako ga prepoznajemo, kako smanjujemo vjerojatnost problema i što radimo ako se ipak dogodi."
+      stupci={rizikStupci}
+      redovi={rizici}
+    />
+
+    <Brojevi
+      id="put-naslov"
+      naslov="Jasan put od zahtjeva"
+      naglasak="do potvrde."
+      uvod="Znate što trebate poslati, kada dobivate odgovor i što se događa ako zahvat izlazi iz ugovorenog paketa."
+      koraci={[0, 1, 3, 4].map((i) => putZahtjeva[i])}
+    />
+
+    <div id="studije">
+      <Studije
+        lista={studijeOdrzavanje}
+        naslov="Tehnička kvaliteta ima vrijednost"
+        naglasak="i nakon objave."
+        uvod="Postojeći web traži kontinuiranu brigu, a pouzdana tehnička osnova podržava SEO i poslovne upite."
+      />
+    </div>
+
+    <Paketi
+      lista={paketiCare}
+      napomena={paketiCareNapomena}
+      naslov="Odaberite razinu brige"
+      naglasak="prema važnosti weba."
+      uvod="Vrijeme reakcije označava početak pregleda zahtjeva, a ne jamstvo završetka cijelog zahvata unutar tog roka."
+      opis="Usporedba paketa održavanja"
+    />
+
+    <Redovi
+      id="izmjene-paketi-naslov"
+      naslov="Uključeno vrijeme"
+      naglasak="po paketu."
+      stavke={izmjenePaketi.map((p) => ({ naslov: p.ime, oznaka: p.vrijeme }))}
+      napomena={izmjeneNapomena}
+    />
+
+    <Cijene
+      id="pojedinacno-naslov"
+      naslov="Mjesečna briga ili"
+      naglasak="pojedinačna intervencija?"
+      uvod="Paket je namijenjen prevenciji i kontinuitetu. Jednokratni zahvat odgovara jasno ograničenom problemu ili webu koji još nije pod održavanjem."
+      skupine={pojedinacno}
+      napomena={pojedinacnoNapomena}
+    />
+
+    <Iskustva />
+
+    <Redovi
+      id="zasto-naslov"
+      naslov="Podrška treba biti tehnička, ali komunikacija"
+      naglasak="ne mora biti komplicirana."
+      uvod="Dobivate izravan kontakt, jasno objašnjen opseg i preporuku kada je manji zahvat prerastao održavanje."
+      stavke={zasto}
+    />
+
+    <Redovi
+      id="ocekivanja-naslov"
+      naslov="Što možete očekivati"
+      naglasak="od održavanja."
+      stavke={ocekivanja}
+      napomena={ocekivanjaNapomena}
+    />
+
+    <Pitanja
+      lista={pitanjaCare}
+      naslov="Prije nego što prepustite"
+      naglasak="brigu o webu."
+      uvod='Opseg, reakcija, backup, hitne intervencije i postojeći problemi trebaju biti jasni prije početka. Ako ne pronađete odgovor, <a href="#kontakt">pošaljite upit</a>.'
+    />
+
+    <Nastavak lista={nastavakCare} oznaka="veći sljedeći korak" />
+    <Kontakt />
+  </main>
+  <Podnozje />
+  <Traka />
+</Osnova>

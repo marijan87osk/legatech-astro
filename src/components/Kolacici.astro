@@ -1,0 +1,31 @@
+---
+// Privola za analitičke kolačiće. Obje opcije imaju jednaku težinu, a Google
+// Analytics se učitava tek nakon prihvaćanja. Logika je u main.js.
+import { site } from "../data/site";
+import Ikona from "./Ikona.astro";
+---
+<dialog
+  class="privola"
+  data-privola
+  data-verzija={site.analitika.verzijaPrivole}
+  data-ga={site.analitika.ga4}
+  aria-labelledby="privola-naslov"
+>
+  <div class="privola__card" tabindex="-1" autofocus>
+    <button class="privola__x mono" type="button" data-zatvori aria-label="Zatvori postavke kolačića">
+      zatvori <span aria-hidden="true">×</span>
+    </button>
+    <p class="privola__h mono" id="privola-naslov">// postavke kolačića</p>
+    <p class="privola__tekst">
+      Google Analytics učitava se samo ako prihvatite analitičke kolačiće.
+      Vaš odabir možete promijeniti u ovim postavkama.
+    </p>
+    <div class="privola__akcije">
+      <button class="pill pill--line pill--sm" type="button" data-prihvati>Prihvati analitičke</button>
+      <button class="pill pill--line pill--sm" type="button" data-odbij>Odbij analitičke</button>
+    </div>
+    <a class="tile__link privola__veza" href="/politika-kolacica/">
+      Politika kolačića <Ikona naziv="strelica-desno" malo />
+    </a>
+  </div>
+</dialog>

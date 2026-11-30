@@ -1,0 +1,20 @@
+---
+// Niz pločica s naslovom i opisom. Koristi se za više odjeljaka stranice usluge.
+const { id, naslov, naglasak, uvod, stavke, dvije = false, napomena } = Astro.props;
+---
+<section class="usluga" aria-labelledby={id}>
+  <div class="section-head">
+    <h2 id={id}>{naslov} <em>{naglasak}</em></h2>
+    {uvod && <p>{uvod}</p>}
+  </div>
+  <ul class={dvije ? "tiles tiles--2" : "tiles"}>
+    {stavke.map((s) => (
+      <li class="tile tile--text">
+        <h3>{s.naslov}</h3>
+        <p>{s.opis}</p>
+        {s.oznaka && <p class="tile__meta mono"><span>{s.oznaka}</span></p>}
+      </li>
+    ))}
+  </ul>
+  {napomena && <p class="usluga__note mono">{napomena}</p>}
+</section>

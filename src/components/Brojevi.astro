@@ -1,0 +1,26 @@
+---
+// Četiri koraka u jednom redu, po uzoru na "how it works" s referentne stranice.
+// Naslovi u podacima nose vlastiti redni broj; ovdje se broji po mjestu u nizu.
+const { id, naslov, naglasak, uvod, koraci } = Astro.props;
+
+const stavke = koraci.map((k, i) => ({
+  n: String(i + 1).padStart(2, "0"),
+  naslov: k.naslov.replace(/^\d{2}\s+/, ""),
+  opis: k.opis,
+}));
+---
+<section class="usluga" aria-labelledby={id}>
+  <div class="section-head">
+    <h2 id={id}>{naslov} <em>{naglasak}</em></h2>
+    {uvod && <p>{uvod}</p>}
+  </div>
+  <ol class="brojevi">
+    {stavke.map((k) => (
+      <li class="broj">
+        <p class="broj__n" aria-hidden="true">{k.n}</p>
+        <h3>{k.naslov}</h3>
+        <p class="broj__opis">{k.opis}</p>
+      </li>
+    ))}
+  </ol>
+</section>

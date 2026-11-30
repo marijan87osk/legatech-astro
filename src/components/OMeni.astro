@@ -1,0 +1,13 @@
+---
+import { site } from "../data/site";
+import Ikona from "./Ikona.astro";
+---
+<section class="about" id="o-meni" aria-labelledby="o-meni-naslov">
+  <h2 id="o-meni-naslov" class="sr-only">O meni</h2>
+  <p class="about__big" data-reveal>Ja sam {site.osoba} i izrađujem web stranice iz Osijeka <span class="about__pill" data-dots-zone><canvas class="render render--pill" data-dots="mapmini" role="img" aria-label="Karta Hrvatske iscrtana sitnim kvadratićima, Osijek označen koraljnom bojom"></canvas></span>. Radim samostalno, za obrte i tvrtke iz okolice i cijele Hrvatske. Razgovarate <span class="about__hl">izravno sa mnom</span>, od prvog upita do objave. Cijenu i rok dogovorimo prije početka, bez skrivenih stavki. <em>Vi vodite svoj posao. Ja se brinem za stranicu.</em></p>
+  <p class="about__links">
+    <a href="#kontakt">Zatražite ponudu <Ikona naziv="strelica-desno" /></a>
+    <a href={site.kontakt.telefonHref}>Nazovite</a>
+    <a href={site.kontakt.whatsapp} target="_blank" rel="noopener">WhatsApp</a>
+  </p>
+</section>

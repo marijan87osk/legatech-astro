@@ -1,0 +1,70 @@
+---
+import { site } from "../data/site";
+import Ikona from "./Ikona.astro";
+
+// Oznaka tekuće stranice. Čitači ekrana je najavljuju, a vizualno je nosi podcrta.
+const put = Astro.url.pathname;
+const tekuca = (href: string) =>
+  !href.includes("#") && (href === put || (href !== "/" && put.startsWith(href)));
+
+const usluge = site.navigacija.find((s) => s.pod)?.pod ?? [];
+// U izborniku usluge idu prve. Ispod njih stoje preostale stranice: bez skupine
+// usluga, koja je već razlistana, i bez Radova. Nova stavka u navigaciji
+// pojavit će se ovdje sama.
+const ostalo = site.navigacija.filter((s) => !s.pod && s.href !== "/projekti/");
+---
+<header class="nav">
+  <a class="nav__mark" href="/" aria-label="Legatech, početna">legatech<span class="caret" aria-hidden="true"></span></a>
+  <nav class="nav__links" aria-label="Glavna navigacija">
+    {site.navigacija.map((s) => (
+      s.pod ? (
+        <span class="nav__group">
+          <a href={s.href} aria-current={tekuca(s.href) ? "page" : undefined}>{s.tekst} <Ikona naziv="strelica-dolje" malo /></a>
+          <span class="nav__pod">
+            {s.pod.map((u) => <a href={u.href} aria-current={tekuca(u.href) ? "page" : undefined}>{u.tekst}</a>)}
+          </span>
+        </span>
+      ) : (
+        <a href={s.href} aria-current={tekuca(s.href) ? "page" : undefined}>{s.tekst}</a>
+      )
+    ))}
+  </nav>
+  <a class="pill pill--flare pill--sm" href="#kontakt">Zatražite ponudu</a>
+  <button class="nav__meni mono" type="button" data-meni aria-expanded="false" aria-controls="glavni-meni">
+    <Ikona naziv="meni" /> meni
+  </button>
+</header>
+
+<dialog class="meni" id="glavni-meni" data-meni-panel aria-label="Glavni izbornik">
+  <div class="meni__card" tabindex="-1" autofocus>
+    <div class="meni__vrh">
+      <span class="meni__h mono">// izbornik</span>
+      <button class="meni__x mono" type="button" data-meni-zatvori aria-label="Zatvori izbornik">
+        zatvori <span aria-hidden="true">×</span>
+      </button>
+    </div>
+
+    <nav class="meni__grupa" aria-label="Usluge">
+      <p class="meni__h mono">// usluge</p>
+      {usluge.map((u) => (
+        <a href={u.href} aria-current={tekuca(u.href) ? "page" : undefined}>{u.tekst}</a>
+      ))}
+    </nav>
+
+    <nav class="meni__grupa" aria-label="Stranica">
+      <p class="meni__h mono">// stranica</p>
+      {ostalo.map((s) => (
+        <a href={s.href} aria-current={tekuca(s.href) ? "page" : undefined}>{s.tekst}</a>
+      ))}
+    </nav>
+
+    <div class="meni__grupa">
+      <p class="meni__h mono">// kontakt</p>
+      <a href={site.kontakt.telefonHref}>{site.kontakt.telefonPrikaz}</a>
+      <a href={site.kontakt.whatsapp} target="_blank" rel="noopener">WhatsApp</a>
+      <a href={`mailto:${site.kontakt.email}`}>{site.kontakt.email}</a>
+    </div>
+
+    <a class="pill pill--flare meni__cta" href="#kontakt">Zatražite ponudu</a>
+  </div>
+</dialog>

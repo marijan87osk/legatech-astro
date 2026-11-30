@@ -1,0 +1,183 @@
+---
+import Osnova from "../layouts/Osnova.astro";
+import Zaglavlje from "../components/Zaglavlje.astro";
+import UslugaHero from "../components/UslugaHero.astro";
+import Blok from "../components/Blok.astro";
+import Redovi from "../components/Redovi.astro";
+import Brojevi from "../components/Brojevi.astro";
+import Studije from "../components/Studije.astro";
+import Paketi from "../components/Paketi.astro";
+import Iskustva from "../components/Iskustva.astro";
+import Nastavak from "../components/Nastavak.astro";
+import Pitanja from "../components/Pitanja.astro";
+import Kontakt from "../components/Kontakt.astro";
+import Podnozje from "../components/Podnozje.astro";
+import Traka from "../components/Traka.astro";
+import {
+  stranica, ocekivanja, ocekivanjaNapomena, zaKoga, problemi, sustav,
+  audit, auditUvod, lokalni, lokalniUvod, faze, studijeSeo, ciklus, oblici,
+  paketiSeo, paketiSeoNapomena, zasto, pitanjaSeo, nastavakSeo,
+} from "../data/usluga-seo";
+
+const sidra = [
+  { href: "#za-koga", tekst: "Za koga je SEO" },
+  { href: "#sustav", tekst: "Što SEO uključuje" },
+  { href: "#audit", tekst: "SEO audit" },
+  { href: "#paketi", tekst: "Paketi i cijene" },
+  { href: "#pitanja", tekst: "Česta pitanja" },
+];
+---
+<Osnova naslov={stranica.naslov} opis={stranica.opis}>
+  <Zaglavlje />
+  <main id="sadrzaj">
+    <UslugaHero
+      naslov={stranica.h1}
+      naglasak={stranica.h1Naglasak}
+      lede={stranica.lede}
+      crumb={stranica.crumb}
+      scena="seo"
+      oznaka="za mala i srednja poduzeća"
+      sidra={sidra}
+      cijena={stranica.cijena}
+      cijenaOznaka={stranica.cijenaOznaka}
+      cijenaNapomena={stranica.cijenaNapomena}
+    />
+
+    <Blok
+      id="za-koga"
+      oznaka="01 · za koga je seo"
+      naslov="Kupci traže uslugu. Vaš web"
+      naglasak="još nije dio njihove odluke."
+      problem="SEO ima smisla kada problem nije samo broj posjeta, nego njihova relevantnost i sposobnost weba da ih pretvori u upite."
+      lista={zaKoga}
+      listaNaslov="za koga je seo"
+      scena="seo"
+      tocka={{ x: "44%", y: "46%", tekst: "google business profil", duz: "3rem" }}
+      figura="fig. 01 · svjetionik"
+    />
+
+    <Blok
+      id="sustav"
+      oznaka="02 · što seo uključuje"
+      naslov="Jedna strategija povezuje"
+      naglasak="tehniku, sadržaj i tržište."
+      problem="Nijedna pojedinačna dorada nije dovoljna ako ostali dijelovi weba rade protiv nje."
+      lista={sustav.map((g) => ({ naslov: g.naslov, opis: g.ishod }))}
+      scena="stranice"
+      tocka={{ x: "44%", y: "52%", tekst: "google search console", duz: "3rem" }}
+      figura="fig. 02 · strategija"
+      dokaz={{ tekst: "Barišić Plast · izrada web stranice i SEO optimizacija", href: "#studije" }}
+    />
+
+    <Blok
+      id="audit"
+      oznaka="03 · seo audit"
+      naslov="Audit pretvara nejasan problem"
+      naglasak="u redoslijed poteza."
+      problem={auditUvod}
+      lista={audit}
+      listaNaslov="što audit pregledava"
+      scena="prijenos"
+      tocka={{ x: "44%", y: "48%", tekst: "sitemap", duz: "3rem" }}
+      figura="fig. 03 · audit"
+    />
+
+    <Blok
+      id="lokalni"
+      oznaka="04 · lokalni seo"
+      naslov="Budite vidljivi tamo gdje kupac"
+      naglasak="stvarno traži uslugu."
+      problem={lokalniUvod}
+      lista={lokalni}
+      listaNaslov="lokalna vidljivost"
+      scena="izlog"
+      tocka={{ x: "44%", y: "50%", tekst: "google karte", duz: "3rem" }}
+      figura="fig. 04 · lokalno"
+    />
+
+    <Blok
+      id="faze"
+      oznaka="05 · realistična očekivanja"
+      naslov="SEO rezultat razvija se"
+      naglasak="kroz faze."
+      problem="Brzina promjene ovisi o konkurenciji, stanju weba, količini kvalitetnog sadržaja i postojećem autoritetu domene."
+      lista={faze.map((f) => ({ naslov: `${f.oznaka} · ${f.naslov}`, opis: f.opis }))}
+      listaNaslov="kako se razvija"
+      scena="odrzavanje"
+      tocka={{ x: "44%", y: "53%", tekst: "organski promet", duz: "3rem" }}
+      figura="fig. 05 · faze"
+    />
+
+    <Redovi
+      id="problemi-naslov"
+      naslov="Prvo pronalazimo gdje"
+      naglasak="vidljivost zapinje."
+      uvod="Svaki problem povezujemo s konkretnim poslovnim učinkom."
+      stavke={problemi}
+    />
+
+    <Brojevi
+      id="ciklus-naslov"
+      naslov="SEO je ciklus učenja, provedbe"
+      naglasak="i nove odluke."
+      uvod="Svaki krug rada koristi prethodne podatke kako bi sljedeći prioritet bio precizniji."
+      koraci={[0, 2, 3, 5].map((i) => ciklus[i])}
+    />
+
+    <div id="studije">
+      <Studije
+        lista={studijeSeo}
+        naslov="Tri različite početne situacije,"
+        naglasak="isti dugoročni cilj."
+        uvod="Primjeri kako povezujemo problem, rad i rezultat kroz različite poslovne modele i lokalnu vidljivost."
+      />
+    </div>
+
+    <Redovi
+      id="oblici-naslov"
+      naslov="Nije svaki SEO problem"
+      naglasak="mjesečni projekt."
+      uvod="Odabir ovisi o tome trebate li dijagnozu, preciznu doradu ili kontinuirano graditi vidljivost."
+      stavke={oblici}
+    />
+
+    <Paketi
+      lista={paketiSeo}
+      napomena={paketiSeoNapomena}
+      naslov="Od lokalne vidljivosti do"
+      naglasak="ozbiljnog organskog kanala."
+      uvod="Preporučeno trajanje suradnje je najmanje šest mjeseci. Konačni opseg potvrđujemo nakon početnog pregleda."
+      opis="Usporedba SEO paketa"
+    />
+
+    <Iskustva />
+
+    <Redovi
+      id="zasto-naslov"
+      naslov="Vidljivost ima smisla tek kada"
+      naglasak="podržava poslovni cilj."
+      uvod="SEO promatram zajedno s kvalitetom weba, jasnoćom ponude i načinom na koji posjetitelj postaje upit."
+      stavke={zasto}
+    />
+
+    <Redovi
+      id="ocekivanja-naslov"
+      naslov="Način rada i očekivanja"
+      naglasak="SEO suradnje."
+      stavke={ocekivanja}
+      napomena={ocekivanjaNapomena}
+    />
+
+    <Pitanja
+      lista={pitanjaSeo}
+      naslov="Prije ulaganja trebate znati"
+      naglasak="što je realno."
+      uvod='Od cijene i trajanja do pristupa podacima i prvih šest mjeseci suradnje. Ako ne pronađete odgovor, <a href="#kontakt">opišite situaciju</a>.'
+    />
+
+    <Nastavak lista={nastavakSeo} oznaka="ostale usluge" />
+    <Kontakt />
+  </main>
+  <Podnozje />
+  <Traka />
+</Osnova>

@@ -1,0 +1,18 @@
+# Apache postavke za objavljenu stranicu. Datoteka se iz public/ kopira u dist/.
+
+# Bez ovoga Apache na nepostojećoj adresi prikazuje vlastitu stranicu greške,
+# a ne 404 stranicu ove web stranice.
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Jedna kanonska adresa: www varijanta trajno vodi na adresu bez www-a.
+  # Odredište nema www, pa se pravilo ne može ponovno pokrenuti.
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteRule ^(.*)$ https://%1/$1 [R=301,L]
+
+  # Stranica /izrada-web-stranica-osijek/ je ukinuta.
+  # Trajno preusmjeravanje čuva vidljivost adrese koja je već indeksirana.
+  RewriteRule ^izrada-web-stranica-osijek/?$ /izrada-web-stranica-cijena/ [R=301,L]
+</IfModule>

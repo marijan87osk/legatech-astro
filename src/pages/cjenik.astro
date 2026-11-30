@@ -1,0 +1,96 @@
+---
+import Osnova from "../layouts/Osnova.astro";
+import Zaglavlje from "../components/Zaglavlje.astro";
+import UslugaHero from "../components/UslugaHero.astro";
+import Usporedba from "../components/Usporedba.astro";
+import Cijene from "../components/Cijene.astro";
+import Kontakt from "../components/Kontakt.astro";
+import Podnozje from "../components/Podnozje.astro";
+import Traka from "../components/Traka.astro";
+import Ikona from "../components/Ikona.astro";
+import { stranica, sidrista, odjeljci, dodatniTroskovi, uvjeti } from "../data/cjenik";
+---
+<Osnova naslov={stranica.naslov} opis={stranica.opis}>
+  <Zaglavlje />
+  <main id="sadrzaj">
+    <UslugaHero
+      naslov={stranica.h1}
+      naglasak={stranica.h1Naglasak}
+      lede={stranica.lede}
+      crumb={stranica.crumb}
+      scena="stranice"
+      cijena={stranica.cijena}
+      cijenaOznaka={stranica.cijenaOznaka}
+      cijenaNapomena={stranica.cijenaNapomena}
+    />
+
+    <nav class="usluga" aria-label="Odjeljci cjenika">
+      <ul class="skok">
+        {sidrista.map((s) => (
+          <li><a class="pill pill--line pill--sm" href={s.href}>{s.tekst}</a></li>
+        ))}
+      </ul>
+    </nav>
+
+    {odjeljci.map((o) => (
+      <section class="odjeljak" id={o.id} aria-labelledby={`${o.id}-naslov`}>
+        <div class="odjeljak__head">
+          <p class="odjeljak__broj">// {o.broj}</p>
+          <h2 id={`${o.id}-naslov`}>{o.naslov}</h2>
+          <p>{o.opis}</p>
+        </div>
+        <Usporedba
+          paketi={o.paketi}
+          kriteriji={o.kriteriji}
+          opis={`Usporedba paketa: ${o.naslov}`}
+          detalji={o.detalji}
+        />
+        <div class="cjene cjene--odjeljak">
+          {o.opcije.map((g) => (
+            <section class="cjena">
+              <h3 class="cjena__naslov">{g.ime}</h3>
+              <dl class="cjena__dl">
+                {g.stavke.map((s) => (
+                  <div class="cjena__red"><dt>{s.ime}</dt><dd class="mono">{s.cijena}</dd></div>
+                ))}
+              </dl>
+              {g.napomena && <p class="cjena__note mono">// {g.napomena}</p>}
+            </section>
+          ))}
+        </div>
+        {o.napomena && <p class="usluga__note">{o.napomena}</p>}
+      </section>
+    ))}
+
+    <Cijene
+      id="troskovi-naslov"
+      naslov="Hosting, domene"
+      naglasak="i licence."
+      uvod="Troškovi koji ne ulaze u cijenu izrade, ali ih je dobro znati unaprijed."
+      skupine={dodatniTroskovi}
+    />
+
+    <section class="usluga" aria-labelledby="uvjeti-naslov">
+      <div class="section-head">
+        <h2 id="uvjeti-naslov">Uvjeti suradnje, <em>bez sitnih slova.</em></h2>
+        <p>Prije početka znate što dostavljate, kako se plaća i što jamstvo pokriva.</p>
+      </div>
+      <div class="uvjeti">
+        {uvjeti.map((u) => (
+          <article class="uvjet">
+            <h3>{u.naslov}</h3>
+            <p>{u.opis}</p>
+          </article>
+        ))}
+      </div>
+      <p class="usluga__note">
+        Niste sigurni koji opseg vam treba? Opišite cilj i trenutnu situaciju, predložit ću realan paket i sljedeći korak.
+        <a class="tile__link" href="#kontakt">Zatražite ponudu <Ikona naziv="strelica-desno" malo /></a>
+      </p>
+    </section>
+
+    <Kontakt />
+  </main>
+  <Podnozje />
+  <Traka />
+</Osnova>

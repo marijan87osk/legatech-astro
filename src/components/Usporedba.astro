@@ -1,0 +1,37 @@
+---
+// Usporedna tablica paketa po kriterijima. Prvi stupac ostaje vidljiv pri vodoravnom pomicanju.
+import Ikona from "./Ikona.astro";
+
+const { paketi, kriteriji, opis, detalji } = Astro.props;
+---
+<div class="ptable__wrap">
+  <p class="usluga__note mono" aria-hidden="true">// na manjem zaslonu tablicu možete pomaknuti vodoravno</p>
+  <table class="ptable ptable--usporedba">
+    <caption class="sr-only">{opis}</caption>
+    <thead>
+      <tr>
+        <th scope="col">Kriterij</th>
+        {paketi.map((p) => <th scope="col">{p}</th>)}
+      </tr>
+    </thead>
+    <tbody>
+      {kriteriji.map((k) => (
+        <tr>
+          <th scope="row">{k.ime}</th>
+          {k.v.map((v) => <td>{v}</td>)}
+        </tr>
+      ))}
+      <tr>
+        <th scope="row">Sljedeći korak</th>
+        {paketi.map((p) => (
+          <td><a href="#kontakt">Upit za {p} <Ikona naziv="strelica-desno" malo /></a></td>
+        ))}
+      </tr>
+    </tbody>
+  </table>
+</div>
+{detalji && (
+  <p class="usluga__note">
+    <a class="tile__link" href={detalji.href}>{detalji.tekst} <Ikona naziv="strelica-desno" malo /></a>
+  </p>
+)}

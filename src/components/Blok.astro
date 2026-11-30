@@ -1,0 +1,65 @@
+---
+// Blok usluge po uzoru na referentnu stranicu: tehnički crtež lijevo, sadržaj desno.
+// Crtež je linijski (druga obrada od točkastog heroja) i nosi oznaku s izvodnicom.
+import Ikona from "./Ikona.astro";
+
+const {
+  oznaka, naslov, naglasak, problem, opis, lista, listaNaslov = "što dobivate",
+  dokaz, scena, figura, tocka, id,
+} = Astro.props;
+---
+<section class="blok" id={id} aria-labelledby={`${id}-naslov`}>
+  <figure class="blok__fig">
+    <div
+      class="plate"
+      data-dots-zone
+      data-plate-wrap
+      style={tocka
+        ? `--x:${tocka.x}; --y:${tocka.y}; --labw:${tocka.tekst.length + 3}ch`
+        : undefined}
+    >
+      <canvas class="plate__art" data-plate={scena} aria-hidden="true"></canvas>
+      {tocka && (
+        <>
+          <span class="plate__pt" aria-hidden="true"><b></b></span>
+          <span class="plate__ln" aria-hidden="true"></span>
+          <span class="plate__lab mono" aria-hidden="true">// {tocka.tekst}</span>
+        </>
+      )}
+    </div>
+    {figura && <figcaption class="plate__cap mono">{figura}</figcaption>}
+  </figure>
+
+  <div class="blok__body">
+    {oznaka && <p class="blok__kicker mono">// {oznaka}</p>}
+    <h2 id={`${id}-naslov`}>{naslov} {naglasak && <em>{naglasak}</em>}</h2>
+    {problem && <p class="blok__problem">{problem}</p>}
+    {opis && <p class="blok__opis">{opis}</p>}
+
+    {lista && (
+      <div class="blok__lista">
+        <p class="blok__kicker mono">// {listaNaslov}</p>
+        <ul>
+          {lista.map((s) => (
+            <li>
+              <span class="mono" aria-hidden="true">//</span>
+              {typeof s === "string" ? <span>{s}</span> : (
+                <span class="blok__par">
+                  <b>{s.naslov}</b>
+                  {s.opis && <span>{s.opis}</span>}
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
+
+    {dokaz && (
+      <p class="blok__dokaz">
+        <span class="mono">// dokaz · {dokaz.tekst}</span>
+        {dokaz.href && <a href={dokaz.href}>{dokaz.veza ?? "Studija slučaja"} <Ikona naziv="strelica-desno" malo /></a>}
+      </p>
+    )}
+  </div>
+</section>

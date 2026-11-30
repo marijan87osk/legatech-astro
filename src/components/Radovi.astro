@@ -1,0 +1,63 @@
+---
+import { projekti } from "../data/projekti";
+import Ikona from "./Ikona.astro";
+
+const ukupno = String(projekti.length).padStart(2, "0");
+---
+<section class="work" id="radovi" aria-labelledby="radovi-naslov" data-work>
+  <div class="work__pin">
+    <div class="section-head">
+      <h2 id="radovi-naslov">Nedavni <em>radovi.</em></h2>
+      <p class="work__hint mono">// jedan projekt, jedna datoteka</p>
+    </div>
+
+    <div class="editor" data-tabs>
+      <div class="editor__tabs" role="tablist" aria-label="Projekti" hidden>
+        {projekti.map((p, i) => (
+          <button
+            role="tab"
+            id={`tab-${p.id}`}
+            aria-controls={`p-${p.id}`}
+            aria-selected={i === 0 ? "true" : "false"}
+            tabindex={i === 0 ? 0 : -1}
+            data-slug={p.id}
+          >
+            <b>{p.tab.ime}</b> <span class="mono">{p.tab.datoteka}</span>
+          </button>
+        ))}
+      </div>
+
+      {projekti.map((p) => (
+        <article class="file" id={`p-${p.id}`} role="tabpanel" aria-labelledby={`tab-${p.id}`}>
+          <div class="file__code">
+            <h3 class="ln">{p.naslov} <em>{p.naglasak}</em></h3>
+            <p class="ln file__meta">{p.meta}</p>
+            <p class="ln file__desc">{p.opis}</p>
+            {p.kv.map((r) => (
+              <p class="ln file__kv mono"><span><span class="k">{r.k}</span> {r.v}</span></p>
+            ))}
+            <p class="ln">
+              <a class="pill pill--line pill--sm" href={p.link.href} target="_blank" rel="noopener">
+                {p.link.tekst} <Ikona naziv="vanjska" />
+              </a>
+            </p>
+          </div>
+          <div class="file__preview">
+            <p class="file__label mono" aria-hidden="true">// prikaz</p>
+            <figure class="file__render" data-dots-zone aria-hidden="true">
+              <canvas class="render" data-dots={p.scena} data-zoom="1.22" aria-hidden="true"></canvas>
+            </figure>
+          </div>
+        </article>
+      ))}
+
+      <div class="editor__status mono">
+        <span>main · <b data-branch>{projekti[0].id}</b></span>
+        <span class="editor__nav">
+          <span data-hint>odaberite datoteku</span> <b data-count>01 / {ukupno}</b>
+          <a href="#usluge">preskoči <Ikona naziv="strelica-dolje" malo /></a>
+        </span>
+      </div>
+    </div>
+  </div>
+</section>

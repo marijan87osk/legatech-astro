@@ -1,0 +1,32 @@
+---
+// Matrica: svaki red ima naziv i dva do tri objašnjenja pod istim zaglavljima.
+// Na mobitelu se svaki red čita kao zasebna kartica s vlastitim oznakama.
+const { id, naslov, naglasak, uvod, stupci, redovi, napomena } = Astro.props;
+---
+<section class="usluga" aria-labelledby={id}>
+  <div class="section-head">
+    <h2 id={id}>{naslov} <em>{naglasak}</em></h2>
+    {uvod && <p>{uvod}</p>}
+  </div>
+  <div class={`matrica matrica--${stupci.length}`}>
+    <div class="matrica__head mono" aria-hidden="true">
+      <span></span>
+      {stupci.map((s) => <span>{s}</span>)}
+    </div>
+    {redovi.map((r) => (
+      <article class="matrica__red">
+        <div class="matrica__ime">
+          <h3>{r.ime}</h3>
+          {r.opis && <p class="matrica__opis">{r.opis}</p>}
+        </div>
+        {r.vrijednosti.map((v, i) => (
+          <div class="matrica__cel">
+            <p class="matrica__oznaka mono">{stupci[i]}</p>
+            <p>{v}</p>
+          </div>
+        ))}
+      </article>
+    ))}
+  </div>
+  {napomena && <p class="usluga__note mono">{napomena}</p>}
+</section>

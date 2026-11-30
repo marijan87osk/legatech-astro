@@ -1,0 +1,76 @@
+---
+// Okvir stranice: <head>, zaglavlje i podnožje dodaju pojedine komponente.
+import { site } from "../data/site";
+import Kolacici from "../components/Kolacici.astro";
+
+const { naslov = site.naslov, opis = site.opis } = Astro.props;
+const kanonski = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+const slika = Astro.site ? new URL("/og.png", Astro.site).href : undefined;
+
+// Strukturirani podaci o obrtu. Pomažu lokalnoj vidljivosti i prikazu u pretrazi.
+const podaci = {
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  name: site.ime,
+  url: Astro.site?.href,
+  email: site.kontakt.email,
+  telephone: "+385997357070",
+  image: slika,
+  description: site.opis,
+  founder: { "@type": "Person", name: site.osoba },
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "Kninska ulica 1 A",
+    postalCode: "31000",
+    addressLocality: "Osijek",
+    addressCountry: "HR",
+  },
+  areaServed: { "@type": "Country", name: "Hrvatska" },
+  knowsLanguage: ["hr", "en"],
+  makesOffer: site.navigacija.find((n) => n.pod)?.pod.map((u) => ({
+    "@type": "Offer",
+    itemOffered: { "@type": "Service", name: u.tekst, url: Astro.site ? new URL(u.href, Astro.site).href : u.href },
+  })),
+};
+---
+<!doctype html>
+<html lang="hr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{naslov}</title>
+    <meta name="description" content={opis} />
+    <meta name="theme-color" content="#0E0D0C" />
+    {kanonski && <link rel="canonical" href={kanonski} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="hr_HR" />
+    <meta property="og:site_name" content={site.ime} />
+    <meta property="og:title" content={naslov} />
+    <meta property="og:description" content={opis} />
+    {kanonski && <meta property="og:url" content={kanonski} />}
+    {slika && <meta property="og:image" content={slika} />}
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Legatech — web stranice, web shopovi, SEO i održavanje" />
+    <meta name="twitter:card" content="summary_large_image" />
+    {slika && <meta name="twitter:image" content={slika} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/FiraSans-Light.woff" as="font" type="font/woff" crossorigin />
+    <link rel="preload" href="/fonts/AnonymousPro-Regular.woff" as="font" type="font/woff" crossorigin />
+    <script is:inline>
+      // Ručni odabir "Smanji animacije" primjenjuje se prije prvog iscrtavanja.
+      try {
+        if (localStorage.getItem("legatech_animacije") === "manje")
+          document.documentElement.dataset.animacije = "manje";
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(podaci)} />
+  </head>
+  <body>
+    <a class="skip" href="#sadrzaj">Preskoči na sadržaj</a>
+    <slot />
+    <Kolacici />
+    <script src="/main.js" defer is:inline></script>
+  </body>
+</html>

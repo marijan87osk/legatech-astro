@@ -1,0 +1,58 @@
+---
+import Osnova from "../../layouts/Osnova.astro";
+import Zaglavlje from "../../components/Zaglavlje.astro";
+import UslugaHero from "../../components/UslugaHero.astro";
+import Studije from "../../components/Studije.astro";
+import Klijenti from "../../components/Klijenti.astro";
+import Iskustva from "../../components/Iskustva.astro";
+import Kontakt from "../../components/Kontakt.astro";
+import Podnozje from "../../components/Podnozje.astro";
+import Traka from "../../components/Traka.astro";
+import { pregled, studije } from "../../data/studije-slucaja";
+
+const lista = studije.map((s) => ({
+  scena: s.scena,
+  oznaka: `${s.redni} · ${s.djelatnost}${s.godina ? ` · ${s.godina}` : ""}`,
+  klijent: s.klijent,
+  veza: `/projekti/${s.slug}/`,
+  problem: s.kartica.problem,
+  rjesenje: s.kartica.rjesenje,
+  ishod: s.kartica.ishod,
+  ishodOpis: s.kartica.ishodOpis,
+}));
+---
+<Osnova naslov={pregled.naslov} opis={pregled.opis}>
+  <Zaglavlje />
+  <main id="sadrzaj">
+    <UslugaHero
+      naslov={pregled.h1}
+      naglasak={pregled.h1Naglasak}
+      lede={pregled.lede}
+      crumb={pregled.crumb}
+      scena="izlog"
+      oznaka={pregled.oznaka}
+    />
+
+    <Klijenti />
+
+    <Studije
+      lista={lista}
+      naslov="Stvarni"
+      naglasak="projekti."
+      uvod="Od prvog izazova do rješenja koje ima jasnu poslovnu ulogu."
+    />
+
+    <Iskustva />
+
+    <section class="usluga" aria-labelledby="zavrsetak-naslov">
+      <div class="section-head">
+        <h2 id="zavrsetak-naslov">{pregled.zavrsetak.naslov} <em>{pregled.zavrsetak.naglasak}</em></h2>
+        <p>{pregled.zavrsetak.opis}</p>
+      </div>
+    </section>
+
+    <Kontakt />
+  </main>
+  <Podnozje />
+  <Traka />
+</Osnova>

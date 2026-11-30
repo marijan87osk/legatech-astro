@@ -1,0 +1,66 @@
+---
+import Osnova from "../layouts/Osnova.astro";
+import Zaglavlje from "../components/Zaglavlje.astro";
+import UslugaHero from "../components/UslugaHero.astro";
+import Blok from "../components/Blok.astro";
+import Klijenti from "../components/Klijenti.astro";
+import Studije from "../components/Studije.astro";
+import Iskustva from "../components/Iskustva.astro";
+import Nastavak from "../components/Nastavak.astro";
+import Kontakt from "../components/Kontakt.astro";
+import Podnozje from "../components/Podnozje.astro";
+import Traka from "../components/Traka.astro";
+import { stranica, odjeljci, zavrsetak, nastavakONama } from "../data/o-nama";
+
+const sidra = [
+  { href: "#zasto", tekst: "Zašto radim ovaj posao" },
+  { href: "#dogovor", tekst: "Način rada" },
+  { href: "#povjerenje", tekst: "S kim radite" },
+  { href: "#kontakt", tekst: "Kontakt" },
+];
+---
+<Osnova naslov={stranica.naslov} opis={stranica.opis}>
+  <Zaglavlje />
+  <main id="sadrzaj">
+    <UslugaHero
+      naslov={stranica.h1}
+      naglasak={stranica.h1Naglasak}
+      lede={stranica.lede}
+      crumb={stranica.crumb}
+      scena="stranice"
+      oznaka={stranica.oznaka}
+      sidra={sidra}
+    />
+
+    <Klijenti />
+
+    {odjeljci.map((o) => (
+      <Blok
+        id={o.id}
+        oznaka={o.oznaka}
+        naslov={o.naslov}
+        naglasak={o.naglasak}
+        problem={o.problem}
+        opis={o.opis}
+        scena={o.scena}
+        figura={o.figura}
+        tocka={o.tocka}
+      />
+    ))}
+
+    <Studije />
+    <Iskustva />
+
+    <section class="usluga" aria-labelledby="zavrsetak-naslov">
+      <div class="section-head">
+        <h2 id="zavrsetak-naslov">{zavrsetak.naslov} <em>{zavrsetak.naglasak}</em></h2>
+        <p>{zavrsetak.opis}</p>
+      </div>
+    </section>
+
+    <Nastavak lista={nastavakONama} oznaka="dalje" />
+    <Kontakt />
+  </main>
+  <Podnozje />
+  <Traka />
+</Osnova>

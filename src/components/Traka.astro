@@ -1,0 +1,19 @@
+---
+// Traka za brzi kontakt, vidljiva na mobitelu kad su gumbi iz hero odjeljka izvan ekrana.
+import { site } from "../data/site";
+import Ikona from "./Ikona.astro";
+---
+<nav class="dock" aria-label="Brzi kontakt">
+  <a href={site.kontakt.telefonHref}>
+    <Ikona naziv="telefon" />
+    Nazovite
+  </a>
+  <a href={site.kontakt.whatsapp} target="_blank" rel="noopener">
+    <Ikona naziv="whatsapp" />
+    WhatsApp
+  </a>
+  <a href="#kontakt">
+    <Ikona naziv="upit" />
+    Ponuda
+  </a>
+</nav>

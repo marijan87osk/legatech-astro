@@ -1,0 +1,66 @@
+---
+import { site } from "../data/site";
+import Ikona from "./Ikona.astro";
+
+// Oznaka tekuće stranice. Čitači ekrana je najavljuju, a vizualno je nosi podcrta.
+const put = Astro.url.pathname;
+const tekuca = (href: string) =>
+  !href.includes("#") && (href === put || (href !== "/" && put.startsWith(href)));
+
+const usluge = site.navigacija.find((s) => s.pod)?.pod ?? [];
+// Podnožje nosi i odjeljke naslovnice koji više nisu u glavnoj navigaciji.
+const veze = [
+  ...site.navigacija.filter((s) => !s.pod),
+  { href: "/#kako-radim", tekst: "Kako radim" },
+  { href: "/#pitanja", tekst: "Česta pitanja" },
+  { href: "#kontakt", tekst: "Zatražite ponudu" },
+];
+---
+<footer class="footer">
+  <div class="footer__top">
+    <a class="footer__word" href="#sadrzaj" aria-label="Legatech, na vrh stranice"><canvas class="render render--word" data-dots="wordmark" aria-hidden="true"></canvas></a>
+    <div class="footer__intro">
+      <p>Web stranice, web shopovi, SEO i održavanje. Jedna osoba, iz Osijeka.</p>
+      <a class="footer__mail" href={`mailto:${site.kontakt.email}`}>{site.kontakt.email}</a>
+    </div>
+  </div>
+  <div class="footer__cols">
+    <nav class="footer__col" aria-label="Stranica">
+      <p class="footer__h mono">// stranica</p>
+      {veze.map((v) => <a href={v.href} aria-current={tekuca(v.href) ? "page" : undefined}>{v.tekst}</a>)}
+    </nav>
+    <nav class="footer__col" aria-label="Usluge">
+      <p class="footer__h mono">// usluge</p>
+      {usluge.map((u) => <a href={u.href} aria-current={tekuca(u.href) ? "page" : undefined}>{u.tekst}</a>)}
+    </nav>
+    <div class="footer__col">
+      <p class="footer__h mono">// kontakt</p>
+      <a href={site.kontakt.telefonHref}>{site.kontakt.telefonPrikaz}</a>
+      <a href={site.kontakt.whatsapp} target="_blank" rel="noopener">WhatsApp</a>
+      <a href={`mailto:${site.kontakt.email}`}>{site.kontakt.email}</a>
+    </div>
+    <div class="footer__col">
+      <p class="footer__h mono">// lokacija</p>
+      <p class="footer__loc"><span class="status__dot" aria-hidden="true"></span>{site.lokacija}</p>
+      <p class="mono"><time data-clock>--:--</time></p>
+      <p>Radim s klijentima iz cijele Hrvatske.</p>
+    </div>
+    <nav class="footer__col" aria-label="Pravno">
+      <p class="footer__h mono">// pravno</p>
+      {site.pravno.map((v) => <a href={v.href} aria-current={tekuca(v.href) ? "page" : undefined}>{v.tekst}</a>)}
+      <button class="footer__btn" type="button" data-postavke>Postavke kolačića</button>
+      <button class="footer__btn" type="button" data-smanji aria-pressed="false">
+        <span data-smanji-tekst>Smanji animacije</span>
+      </button>
+    </nav>
+    <div class="footer__col">
+      <p class="footer__h mono">// tvrtka</p>
+      {site.tvrtka.map((r) => <p>{r}</p>)}
+    </div>
+  </div>
+  <div class="footer__bottom mono">
+    <span>© {site.godina} {site.ime}</span>
+    <span class="footer__quip">// jedna osoba, od prvog upita do objave.</span>
+    <a href="#sadrzaj">na vrh <Ikona naziv="strelica-gore" malo /></a>
+  </div>
+</footer>

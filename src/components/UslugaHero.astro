@@ -1,0 +1,48 @@
+---
+// Zaglavlje stranice usluge. Isti svijet kao hero na naslovnici, samo niži.
+import { site } from "../data/site";
+import Ikona from "./Ikona.astro";
+
+const { naslov, naglasak, lede, crumb, scena, cijena, cijenaOznaka, cijenaNapomena, oznaka, sidra } = Astro.props;
+---
+<section class="hero hero--usluga" aria-labelledby="naslov">
+  <canvas class="hero__grid" data-grid aria-hidden="true"></canvas>
+  <div class="hero__lead">
+    <nav class="crumbs mono" aria-label="Putanja">
+      <a href="/">naslovna</a>
+      <span aria-hidden="true">/</span>
+      <span>{crumb}</span>
+    </nav>
+    <h1 id="naslov">{naslov} <em>{naglasak}</em></h1>
+    <p class="hero__lede">{lede}</p>
+    <div class="hero__actions">
+      <a class="pill pill--flare" href="#kontakt">Zatražite ponudu</a>
+      <a class="pill pill--line" href={site.kontakt.telefonHref}>
+        <Ikona naziv="telefon" />
+        Nazovite
+      </a>
+      <a class="pill pill--line" href={site.kontakt.whatsapp} target="_blank" rel="noopener">
+        <Ikona naziv="whatsapp" />
+        WhatsApp
+      </a>
+      {oznaka && <span class="hero__za mono">// {oznaka}</span>}
+    </div>
+  </div>
+  {sidra && (
+    <nav class="hero__sidra" aria-label="Odjeljci stranice">
+      {sidra.map((s, i) => (
+        <a class="cip mono" href={s.href}><b>{String(i + 1).padStart(2, "0")}</b>{s.tekst}</a>
+      ))}
+    </nav>
+  )}
+  {cijena && (
+    <p class="hero__cijena">
+      <span class="mono">// {cijenaOznaka}</span>
+      <b>{cijena}</b>
+      <span class="mono">{cijenaNapomena}</span>
+    </p>
+  )}
+  <figure class="hero__art" data-dots-zone aria-hidden="true">
+    <canvas class="render" data-dots={scena} data-zoom="1.15" aria-hidden="true"></canvas>
+  </figure>
+</section>

@@ -1,0 +1,25 @@
+---
+import { projekti } from "../data/projekti";
+
+// Imena u traci dolaze iz popisa projekata, pa se održavaju na jednom mjestu.
+const imena = projekti.map((p) => p.klijent);
+---
+<section class="clients" aria-label="Klijenti">
+  <div class="win clients__win">
+    <div class="win__bar">
+      <span class="win__file mono"><i class="win__dot" aria-hidden="true"></i>klijenti.ts</span>
+      <button class="ticker__pause mono" type="button" aria-pressed="false" hidden>pauza</button>
+    </div>
+    <div class="clients__code mono">
+      <p class="clients__ln"><span class="lnn" aria-hidden="true">11</span><span class="cm">// neki od klijenata</span></p>
+      <div class="clients__ln">
+        <span class="lnn" aria-hidden="true">12</span>
+        <span class="clients__open"><span class="kw">const</span> <b>klijenti</b> = [</span>
+        <div class="ticker" data-ticker>
+          <ul class="ticker__track">{imena.map((i) => <li>{i}</li>)}</ul>
+        </div>
+        <span class="clients__close">];</span>
+      </div>
+    </div>
+  </div>
+</section>

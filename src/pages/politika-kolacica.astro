@@ -1,0 +1,18 @@
+---
+import Osnova from "../layouts/Osnova.astro";
+import Zaglavlje from "../components/Zaglavlje.astro";
+import Dokument from "../components/Dokument.astro";
+import Podnozje from "../components/Podnozje.astro";
+import Traka from "../components/Traka.astro";
+import { dokumenti } from "../data/pravno";
+
+const dok = dokumenti["politika-kolacica"];
+---
+<Osnova naslov={dok.naslov} opis={dok.opis}>
+  <Zaglavlje />
+  <main id="sadrzaj">
+    <Dokument dok={dok} />
+  </main>
+  <Podnozje />
+  <Traka />
+</Osnova>

@@ -1,0 +1,19 @@
+---
+import { pitanja as zadana } from "../data/pitanja";
+
+const { lista = zadana, naslov = "Česta", naglasak = "pitanja.", uvod } = Astro.props;
+---
+<section class="faq" id="pitanja" aria-labelledby="pitanja-naslov">
+  <div class="faq__head">
+    <h2 id="pitanja-naslov">{naslov} <em>{naglasak}</em></h2>
+    {uvod ? <p set:html={uvod} /> : <p>Ne vidite svoje pitanje? <a href="#kontakt">Pitajte izravno</a>, odgovaram osobno.</p>}
+  </div>
+  <div class="faq__list">
+    {lista.map((p) => (
+      <details>
+        <summary>{p.pitanje}</summary>
+        <p>{p.odgovor}</p>
+      </details>
+    ))}
+  </div>
+</section>

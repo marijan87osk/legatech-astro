@@ -1,0 +1,51 @@
+---
+import { site } from "../data/site";
+import Ikona from "./Ikona.astro";
+
+const usluge = ["Nova web stranica", "Web shop", "SEO", "Održavanje"];
+const oznake = ["Nova stranica", "Web shop", "SEO", "Održavanje"];
+---
+<section class="contact" id="kontakt" aria-labelledby="kontakt-naslov">
+  <canvas class="contact__field" data-field aria-hidden="true"></canvas>
+  <div class="contact__card" id="upit">
+    <h2 id="kontakt-naslov">Recite što trebate. <em>Ostalo je moj posao.</em></h2>
+    <p class="term__cmd mono" aria-hidden="true"><span class="term__dollar">$</span> novi-upit<span class="caret"></span></p>
+    <form class="form" action="/kontakt.php" method="post" novalidate data-form aria-label="Obrazac za upit">
+      <fieldset class="chips">
+        <legend class="mono"><span class="q" aria-hidden="true">?</span> što trebate</legend>
+        {usluge.map((u, i) => (
+          <label class="chip"><input type="checkbox" name="usluga[]" value={u} /><span>{oznake[i]}</span></label>
+        ))}
+      </fieldset>
+      <div class="prompt">
+        <label class="mono" for="poruka"><span class="q q--soft" aria-hidden="true">?</span> ukratko o poslu <span class="opt">(neobavezno)</span></label>
+        <textarea id="poruka" name="poruka" rows="1" placeholder="npr. nova stranica za salon"></textarea>
+      </div>
+      <div class="prompt">
+        <label class="mono" for="rok"><span class="q q--soft" aria-hidden="true">?</span> do kada <span class="opt">(neobavezno)</span></label>
+        <input id="rok" name="rok" type="text" autocomplete="off" placeholder="npr. do proljeća" />
+      </div>
+      <div class="prompt">
+        <label class="mono" for="ime"><span class="q" aria-hidden="true">?</span> vaše ime</label>
+        <input id="ime" name="ime" type="text" autocomplete="name" placeholder="dovoljno je ime" required aria-describedby="ime-greska" />
+        <p class="prompt__error" id="ime-greska" hidden>Upišite svoje ime.</p>
+      </div>
+      <div class="prompt">
+        <label class="mono" for="kontakt-polje"><span class="q" aria-hidden="true">?</span> mobitel ili e-mail</label>
+        <input id="kontakt-polje" name="kontakt" type="text" autocomplete="on" placeholder="091 123 4567 ili ime@tvrtka.hr" required aria-describedby="kontakt-greska" />
+        <p class="prompt__error" id="kontakt-greska" hidden>Upišite broj mobitela ili e-mail da vam se mogu javiti.</p>
+      </div>
+      <div class="hp" aria-hidden="true">
+        <label for="web">Ne ispunjavati</label>
+        <input id="web" name="web" type="text" tabindex="-1" autocomplete="off" />
+      </div>
+      <div class="form__foot">
+        <button class="pill pill--flare form__submit" type="submit"><span data-label>Pošalji upit</span> <Ikona naziv="posalji" /></button>
+        <p class="form__alt mono">// ili pišite na <a href={`mailto:${site.kontakt.email}`}>{site.kontakt.email}</a></p>
+      </div>
+      <p class="form__status mono" role="status" aria-live="polite" data-status></p>
+    </form>
+    <p class="contact__direct mono">// radije razgovarate? <a href={site.kontakt.telefonHref}>nazovite {site.kontakt.telefonPrikaz}</a> ili <a href={site.kontakt.whatsapp} target="_blank" rel="noopener">pišite na WhatsApp</a></p>
+    <p class="contact__note mono">// svaku poruku čitam osobno. cijenu i rok dogovaramo prije početka, bez skrivenih stavki.</p>
+  </div>
+</section>

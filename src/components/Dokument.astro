@@ -1,0 +1,56 @@
+---
+// Pravni dokument: zaglavlje, sadržaj na vrhu i blokovi teksta.
+import { site } from "../data/site";
+import { azurirano } from "../data/pravno";
+import Ikona from "./Ikona.astro";
+
+const { dok } = Astro.props;
+const naslovi = dok.blokovi.filter((b) => b.t === "h2");
+const sidro = (t) => t.toLowerCase().replace(/^\d+\.\s*/, "").replace(/[^a-z0-9ćčđšž ]/gi, "").trim().replace(/\s+/g, "-");
+---
+<section class="hero hero--usluga hero--dok" aria-labelledby="naslov">
+  <canvas class="hero__grid" data-grid aria-hidden="true"></canvas>
+  <div class="hero__lead">
+    <nav class="crumbs mono" aria-label="Putanja">
+      <a href="/">naslovna</a><span aria-hidden="true">/</span><span>{dok.oznaka}</span>
+    </nav>
+    <h1 id="naslov">{dok.h1} <em>{dok.h1Naglasak}</em></h1>
+    <p class="hero__lede">{dok.lede}</p>
+    <p class="dok__meta mono">// ažurirano: {azurirano}</p>
+  </div>
+</section>
+
+<div class="dok">
+  <nav class="dok__toc" aria-label="Na ovoj stranici">
+    <p class="dok__h mono">// na ovoj stranici</p>
+    {naslovi.map((b) => <a href={`#${sidro(b.x)}`}>{b.x}</a>)}
+    <p class="dok__tvrtka mono">{site.tvrtka.map((r) => <span>{r}</span>)}</p>
+  </nav>
+
+  <article class="dok__body">
+    {dok.blokovi.map((b) => {
+      if (b.t === "h2") return <h2 id={sidro(b.x)}>{b.x}</h2>;
+      if (b.t === "h3") return <h3>{b.x}</h3>;
+      if (b.t === "p") return <p>{b.x}</p>;
+      if (b.t === "ul") return <ul class="dok__ul">{b.x.map((li) => <li>{li}</li>)}</ul>;
+      if (b.t === "adresa") return (
+        <address class="dok__adresa">
+          <span class="mono">// {b.x[0]}</span>
+          {b.x.slice(1).map((r) => <span>{r}</span>)}
+        </address>
+      );
+      if (b.t === "veza") return (
+        <p>{b.x} <a class="tile__link" href={b.href}>{b.tekst} <Ikona naziv="strelica-desno" malo /></a></p>
+      );
+      if (b.t === "tablica") return (
+        <div class="ptable__wrap">
+          <table class="ptable ptable--dok">
+            <thead><tr>{b.zaglavlje.map((c) => <th scope="col">{c}</th>)}</tr></thead>
+            <tbody>{b.x.map((r) => <tr>{r.map((c, i) => i === 0 ? <th scope="row" class="mono">{c}</th> : <td>{c}</td>)}</tr>)}</tbody>
+          </table>
+        </div>
+      );
+      return null;
+    })}
+  </article>
+</div>

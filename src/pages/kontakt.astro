@@ -1,0 +1,65 @@
+---
+import Osnova from "../layouts/Osnova.astro";
+import Zaglavlje from "../components/Zaglavlje.astro";
+import UslugaHero from "../components/UslugaHero.astro";
+import Upit from "../components/Upit.astro";
+import Brojevi from "../components/Brojevi.astro";
+import Nastavak from "../components/Nastavak.astro";
+import Podnozje from "../components/Podnozje.astro";
+import Traka from "../components/Traka.astro";
+import Ikona from "../components/Ikona.astro";
+import { site } from "../data/site";
+import { stranica, radnoVrijeme, nakonSlanja } from "../data/kontakt";
+import { nastavakONama } from "../data/o-nama";
+
+const podaci = [
+  { k: "e-mail", v: site.kontakt.email, href: `mailto:${site.kontakt.email}` },
+  { k: "telefon", v: site.kontakt.telefonPrikaz, href: site.kontakt.telefonHref },
+  { k: "whatsapp", v: "Pošaljite poruku", href: site.kontakt.whatsapp },
+  { k: "radno vrijeme", v: radnoVrijeme },
+  { k: "lokacija", v: site.lokacija },
+];
+---
+<Osnova naslov={stranica.naslov} opis={stranica.opis}>
+  <Zaglavlje />
+  <main id="sadrzaj">
+    <UslugaHero
+      naslov={stranica.h1}
+      naglasak={stranica.h1Naglasak}
+      lede={stranica.lede}
+      crumb={stranica.crumb}
+      scena="shop"
+      oznaka={stranica.oznaka}
+    />
+
+    <section class="usluga" aria-labelledby="podaci-naslov">
+      <h2 class="sr-only" id="podaci-naslov">Kontaktni podaci</h2>
+      <dl class="podaci">
+        {podaci.map((p) => (
+          <div class="podatak">
+            <dt class="mono">// {p.k}</dt>
+            <dd>
+              {p.href
+                ? <a href={p.href}>{p.v} <Ikona naziv="strelica-desno" malo /></a>
+                : p.v}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <Upit />
+
+    <Brojevi
+      id="nakon-naslov"
+      naslov="Što se događa"
+      naglasak="s vašim upitom."
+      uvod="Nakon slanja upit prolazi kroz tri koraka, pa znate kada i što dobivate natrag."
+      koraci={nakonSlanja}
+    />
+
+    <Nastavak lista={nastavakONama} oznaka="dok čekate odgovor" />
+  </main>
+  <Podnozje />
+  <Traka />
+</Osnova>

@@ -1,0 +1,118 @@
+---
+import Osnova from "../../layouts/Osnova.astro";
+import Zaglavlje from "../../components/Zaglavlje.astro";
+import UslugaHero from "../../components/UslugaHero.astro";
+import Blok from "../../components/Blok.astro";
+import Brojevi from "../../components/Brojevi.astro";
+import Nastavak from "../../components/Nastavak.astro";
+import Kontakt from "../../components/Kontakt.astro";
+import Podnozje from "../../components/Podnozje.astro";
+import Traka from "../../components/Traka.astro";
+import Ikona from "../../components/Ikona.astro";
+import { studije } from "../../data/studije-slucaja";
+
+export function getStaticPaths() {
+  return studije.map((s) => ({ params: { slug: s.slug }, props: { s } }));
+}
+
+const { s } = Astro.props;
+
+const podaci = [
+  { k: "klijent", v: s.klijent },
+  { k: "djelatnost", v: s.djelatnost },
+  { k: "usluge", v: s.usluge },
+  ...(s.godina ? [{ k: "godina", v: s.godina }] : []),
+  { k: "web stranica", v: s.web.prikaz, href: s.web.href },
+];
+---
+<Osnova naslov={s.naslov} opis={s.opis}>
+  <Zaglavlje />
+  <main id="sadrzaj">
+    <UslugaHero
+      naslov={s.h1}
+      naglasak={s.h1Naglasak}
+      lede={s.lede}
+      crumb={`projekti · ${s.klijent.toLowerCase()}`}
+      scena={s.scena}
+      oznaka={s.usluge.toLowerCase()}
+    />
+
+    <section class="usluga" aria-labelledby="podaci-naslov">
+      <h2 class="sr-only" id="podaci-naslov">Podaci o projektu</h2>
+      <dl class="podaci">
+        {podaci.map((p) => (
+          <div class="podatak">
+            <dt class="mono">// {p.k}</dt>
+            <dd>
+              {p.href
+                ? <a href={p.href} target="_blank" rel="noopener">{p.v} <Ikona naziv="strelica-desno" malo /></a>
+                : p.v}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <Blok
+      id="izazov"
+      oznaka="01 · izazov"
+      naslov={s.izazov.naslov}
+      naglasak={s.izazov.naglasak}
+      problem={s.izazov.opis}
+      lista={s.izazov.tocke}
+      listaNaslov="što je trebalo riješiti"
+      scena={s.scena}
+      figura={`fig. 01 · ${s.klijent.toLowerCase()}`}
+      tocka={s.izazov.tocka}
+    />
+
+    <Brojevi
+      id="pristup-naslov"
+      naslov={s.pristup.naslov}
+      naglasak={s.pristup.naglasak}
+      uvod={s.pristup.uvod}
+      koraci={s.pristup.koraci}
+    />
+
+    <section class="usluga" aria-labelledby="ishod-naslov">
+      <div class="section-head">
+        <h2 id="ishod-naslov">{s.ishod.naslov} <em>{s.ishod.naglasak}</em></h2>
+        <p>{s.ishod.opis}</p>
+      </div>
+      <p class="ishod">
+        <span class="mono">// {s.ishod.oznaka}</span>
+        <b>{s.ishod.stat}</b>
+      </p>
+    </section>
+
+    <Blok
+      id="kontinuitet"
+      oznaka={s.kontinuitet.oznaka}
+      naslov={s.kontinuitet.naslov}
+      naglasak={s.kontinuitet.naglasak}
+      problem={s.kontinuitet.uvod}
+      lista={s.kontinuitet.stavke}
+      listaNaslov={s.kontinuitet.znacka}
+      dokaz={{ tekst: s.kontinuitet.veza.tekst, href: s.kontinuitet.veza.href, veza: "Pogledajte uslugu" }}
+      scena="odrzavanje"
+      figura="fig. 02 · nastavak"
+      tocka={s.kontinuitet.tocka}
+    />
+
+    <Nastavak lista={s.povezane} oznaka="povezane usluge" />
+
+    <section class="usluga" aria-labelledby="cta-naslov">
+      <div class="section-head">
+        <h2 id="cta-naslov">{s.cta.naslov} <em>{s.cta.naglasak}</em></h2>
+        <p>{s.cta.opis}</p>
+      </div>
+      <p class="usluga__note">
+        <a class="tile__link" href="/projekti/">Svi projekti <Ikona naziv="strelica-desno" malo /></a>
+      </p>
+    </section>
+
+    <Kontakt />
+  </main>
+  <Podnozje />
+  <Traka />
+</Osnova>

@@ -1,0 +1,27 @@
+---
+// Cjenik dodatnih opcija: skupine stavki s početnom cijenom.
+const { id, naslov, naglasak, uvod, skupine, napomena } = Astro.props;
+---
+<section class="usluga" aria-labelledby={id}>
+  <div class="section-head">
+    <h2 id={id}>{naslov} <em>{naglasak}</em></h2>
+    {uvod && <p>{uvod}</p>}
+  </div>
+  <div class="cjene">
+    {skupine.map((g) => (
+      <section class="cjena">
+        <h3 class="cjena__naslov">{g.ime}</h3>
+        <dl class="cjena__dl">
+          {g.stavke.map((s) => (
+            <div class="cjena__red">
+              <dt>{s.ime}</dt>
+              <dd class="mono">{s.cijena}</dd>
+            </div>
+          ))}
+        </dl>
+        {g.napomena && <p class="cjena__note mono">// {g.napomena}</p>}
+      </section>
+    ))}
+  </div>
+  {napomena && <p class="usluga__note">{napomena}</p>}
+</section>
