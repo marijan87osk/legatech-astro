@@ -1389,6 +1389,7 @@
 
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
+      if (button.disabled) return;
       setStatus("");
       if (!validate()) return;
       button.disabled = true; label.textContent = "Šaljem…";
@@ -1434,6 +1435,10 @@
         }
         form.reset();
         setStatus("Upit je poslan. Javit ću vam se što prije.", "ok");
+        // Samo potvrda dostave, jer endpoint i za blokirani spam vraća ok: true.
+        if (data.sent === true && form.hasAttribute("data-ga4-lead")) {
+          document.dispatchEvent(new Event("legatech:upit-poslan"));
+        }
       } catch (e) {
         const poruka = e && e.message && e.message !== "send"
           ? e.message
@@ -1531,6 +1536,14 @@
   }
 
   const veze = (sel, fn) => dlg.querySelectorAll(sel).forEach((b) => b.addEventListener("click", fn));
+  document.addEventListener("legatech:upit-poslan", () => {
+    const privola = procitaj();
+    if (!ucitan || privola?.v !== VERZIJA || privola.s !== "da") return;
+    window.gtag("event", "generate_lead", {
+      send_to: GA,
+      page_location: location.origin + location.pathname,
+    });
+  });
   veze("[data-prihvati]", () => { zapisi("da"); ucitajAnalytics(); zatvori(); });
   veze("[data-odbij]", () => { zapisi("ne"); obrisiAnalytics(); zatvori(); });
   veze("[data-zatvori]", zatvori);

@@ -2,6 +2,11 @@
 import { site } from "../data/site";
 import Ikona from "./Ikona.astro";
 
+interface Props {
+  pratiUpit?: boolean;
+}
+
+const { pratiUpit = false } = Astro.props;
 const usluge = [
   { vrijednost: "Izrada web stranica", oznaka: "Nova stranica" },
   { vrijednost: "Izrada web trgovina", oznaka: "Web shop" },
@@ -14,7 +19,7 @@ const usluge = [
   <div class="contact__card" id="upit">
     <h2 id="kontakt-naslov">Recite što trebate. <em>Ostalo je moj posao.</em></h2>
     <p class="term__cmd mono" aria-hidden="true"><span class="term__dollar">$</span> novi-upit<span class="caret"></span></p>
-    <form class="form" action="/api/contact.php" method="post" novalidate data-form data-form-short aria-label="Obrazac za upit">
+    <form class="form" action="/api/contact.php" method="post" novalidate data-form data-form-short data-ga4-lead={pratiUpit ? "" : undefined} aria-label="Obrazac za upit">
       <fieldset class="chips">
         <legend class="mono"><span class="q" aria-hidden="true">?</span> što trebate</legend>
         {usluge.map(({ vrijednost, oznaka }) => (
