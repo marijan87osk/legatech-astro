@@ -62,3 +62,9 @@ export const site = {
     { href: "/kontakt/", tekst: "Kontakt" },
   ],
 };
+
+// Pravne stranice nemaju vlastiti obrazac za upit.
+export function hrefZaUpit(put: string) {
+  const ruta = put.endsWith("/") ? put : put + "/";
+  return site.pravno.some(({ href }) => href === ruta) ? "/kontakt/#kontakt" : "#kontakt";
+}

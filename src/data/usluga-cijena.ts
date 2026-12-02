@@ -71,6 +71,7 @@ export const studije = [
   {
     oznaka: "izrada web stranice, SEO i održavanje",
     klijent: "Ducija",
+    veza: "/projekti/ducija/",
     problem: "Izgraditi digitalnu prisutnost od nule za lokalnu uslugu kojoj trebaju jasna ponuda, bolja vidljivost i jednostavan put do upita.",
     rjesenje: "Novi web, SEO temelji za Osijek i okolicu te nastavak tehničke brige i razvoja nakon objave.",
     ishod: "Kontinuirani rast",
@@ -80,6 +81,7 @@ export const studije = [
   {
     oznaka: "izrada web stranice i održavanje",
     klijent: "Varmos",
+    veza: "/projekti/varmos/",
     problem: "Izgraditi profesionalnu online prisutnost za poslovanje koje nije imalo web stranicu ni pripremljen sadržaj.",
     rjesenje: "Preuzeta struktura, tekstovi, dizajn, razvoj, objava i osnovno održavanje web stranice.",
     ishod: "Aktivan kanal",
@@ -89,6 +91,7 @@ export const studije = [
   {
     oznaka: "izrada web stranice i SEO",
     klijent: "Barišić Plast",
+    veza: "/projekti/barisic-plast/",
     problem: "Izgraditi novi web koji jasno predstavlja industrijsku uslugu, pokreće prve posjete i dugoročno dovodi relevantne organske upite.",
     rjesenje: "Novi web, početna Google Ads kampanja te SEO struktura i sadržaj koji su s vremenom preuzeli glavni dio vidljivosti.",
     ishod: "Organski kanal",

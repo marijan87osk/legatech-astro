@@ -165,6 +165,7 @@ export const studijeShop = [
     scena: "krie",
     oznaka: "custom dvojezična web trgovina",
     klijent: "KRIÉ",
+    veza: "/projekti/krie-design/",
     problem: "Zamijeniti postojeći shop novom trgovinom koja bolje predstavlja brend, kolekcije i međunarodnu prodaju.",
     rjesenje: "Custom dizajn, migracija i unos proizvoda, hrvatska i engleska verzija, Monri WSPay te domaća i međunarodna dostava.",
     ishod: "Cjelovit shop",

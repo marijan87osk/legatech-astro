@@ -1,6 +1,6 @@
 ---
 // Traka za brzi kontakt, vidljiva na mobitelu kad su gumbi iz hero odjeljka izvan ekrana.
-import { site } from "../data/site";
+import { hrefZaUpit, site } from "../data/site";
 import Ikona from "./Ikona.astro";
 ---
 <nav class="dock" aria-label="Brzi kontakt">
@@ -12,7 +12,7 @@ import Ikona from "./Ikona.astro";
     <Ikona naziv="whatsapp" />
     WhatsApp
   </a>
-  <a href="#kontakt">
+  <a href={hrefZaUpit(Astro.url.pathname)}>
     <Ikona naziv="upit" />
     Ponuda
   </a>

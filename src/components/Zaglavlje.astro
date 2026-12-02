@@ -1,9 +1,10 @@
 ---
-import { site } from "../data/site";
+import { hrefZaUpit, site } from "../data/site";
 import Ikona from "./Ikona.astro";
 
 // Oznaka tekuće stranice. Čitači ekrana je najavljuju, a vizualno je nosi podcrta.
 const put = Astro.url.pathname;
+const upitHref = hrefZaUpit(put);
 const tekuca = (href: string) =>
   !href.includes("#") && (href === put || (href !== "/" && put.startsWith(href)));
 
@@ -28,7 +29,7 @@ const ostalo = site.navigacija.filter((s) => !s.pod);
       )
     ))}
   </nav>
-  <a class="pill pill--flare pill--sm" href="#kontakt">Zatražite ponudu</a>
+  <a class="pill pill--flare pill--sm" href={upitHref}>Zatražite ponudu</a>
   <button class="nav__meni mono" type="button" data-meni aria-expanded="false" aria-controls="glavni-meni">
     <Ikona naziv="meni" /> meni
   </button>
@@ -64,6 +65,6 @@ const ostalo = site.navigacija.filter((s) => !s.pod);
       <a href={`mailto:${site.kontakt.email}`}>{site.kontakt.email}</a>
     </div>
 
-    <a class="pill pill--flare meni__cta" href="#kontakt">Zatražite ponudu</a>
+    <a class="pill pill--flare meni__cta" href={upitHref}>Zatražite ponudu</a>
   </div>
 </dialog>

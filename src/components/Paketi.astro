@@ -10,10 +10,11 @@ const {
   naglasak = "odgovara ulozi weba.",
   uvod = "Sve cijene predstavljaju početni okvir za unaprijed definiran opseg. Konačnu ponudu dobivate nakon kratkih konzultacija.",
   opis = "Usporedba paketa izrade web stranica",
+  dodatnoSidro,
 } = Astro.props;
 ---
 <section class="usluga" id="paketi" aria-labelledby="paketi-naslov">
-  <div class="section-head">
+  <div class="section-head" id={dodatnoSidro}>
     <h2 id="paketi-naslov">{naslov} <em>{naglasak}</em></h2>
     <p>{uvod}</p>
   </div>

@@ -1,5 +1,5 @@
 ---
-import { site } from "../data/site";
+import { hrefZaUpit, site } from "../data/site";
 import Ikona from "./Ikona.astro";
 
 // Oznaka tekuće stranice. Čitači ekrana je najavljuju, a vizualno je nosi podcrta.
@@ -13,7 +13,7 @@ const veze = [
   ...site.navigacija.filter((s) => !s.pod),
   { href: "/#kako-radim", tekst: "Kako radim" },
   { href: "/#pitanja", tekst: "Česta pitanja" },
-  { href: "#kontakt", tekst: "Zatražite ponudu" },
+  { href: hrefZaUpit(put), tekst: "Zatražite ponudu" },
 ];
 ---
 <footer class="footer">
