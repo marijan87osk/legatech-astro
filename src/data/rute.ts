@@ -9,6 +9,7 @@ export const rute = [
   { put: "/izrada-web-stranica-osijek/", prioritet: "0.8", promjena: "monthly" },
   { put: "/izrada-web-trgovina/", prioritet: "0.9", promjena: "monthly" },
   { put: "/seo-optimizacija-cijena/", prioritet: "0.9", promjena: "monthly" },
+  { put: "/seo-optimizacija-osijek/", prioritet: "0.8", promjena: "monthly" },
   { put: "/odrzavanje-web-stranica/", prioritet: "0.9", promjena: "monthly" },
   { put: "/cjenik/", prioritet: "0.8", promjena: "monthly" },
   { put: "/projekti/", prioritet: "0.8", promjena: "monthly" },

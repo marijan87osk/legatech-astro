@@ -11,6 +11,10 @@ const usluge = [
   ...(site.navigacija.find((s) => s.pod)?.pod ?? []),
   { href: "/izrada-web-stranica-osijek/", tekst: "Izrada web stranica u Osijeku" },
 ];
+// Na stranici SEO paketa zadržavamo postojeće podnožje.
+if (put !== "/seo-optimizacija-cijena/") {
+  usluge.push({ href: "/seo-optimizacija-osijek/", tekst: "SEO optimizacija u Osijeku" });
+}
 // Podnožje nosi i odjeljke naslovnice koji više nisu u glavnoj navigaciji.
 const veze = [
   ...site.navigacija.filter((s) => !s.pod),

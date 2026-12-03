@@ -308,6 +308,19 @@ export const seo = {
       },
     },
   },
+  "/seo-optimizacija-osijek/": {
+    "naslov": "SEO optimizacija u Osijeku - Legatech",
+    "opis": "Lokalni SEO za obrte i tvrtke u Osijeku i okolici. Uređujem Google poslovni profil i stranice usluga te pratim vidljivost i upite.",
+    "slika": "home.png",
+    "slikaOpis": "Legatech - digitalna agencija iz Osijeka",
+    "tipStranice": "WebPage",
+    "robots": "index, follow",
+    "putanja": [
+      { "ime": "Naslovnica", "put": "/" },
+      { "ime": "SEO optimizacija u Osijeku", "put": "/seo-optimizacija-osijek/" },
+    ],
+    "punoSjediste": true,
+  },
   "/uvjeti-koristenja/": {
     "naslov": "Uvjeti korištenja - Legatech",
     "opis": "Uvjeti korištenja web stranice Legatech, informacije o ponudama, cijenama, autorskim pravima i odgovornosti.",

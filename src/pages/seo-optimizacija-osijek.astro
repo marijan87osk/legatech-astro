@@ -1,0 +1,68 @@
+---
+import Osnova from "../layouts/Osnova.astro";
+import Zaglavlje from "../components/Zaglavlje.astro";
+import UslugaHero from "../components/UslugaHero.astro";
+import Redovi from "../components/Redovi.astro";
+import Studije from "../components/Studije.astro";
+import Pitanja from "../components/Pitanja.astro";
+import Kontakt from "../components/Kontakt.astro";
+import Podnozje from "../components/Podnozje.astro";
+import Traka from "../components/Traka.astro";
+import { stranica as seoPonuda } from "../data/usluga-seo";
+import { stranica, lokalniSeo, projekti, suradnja, pitanja } from "../data/usluga-seo-osijek";
+---
+<Osnova>
+  <Zaglavlje />
+  <main id="sadrzaj">
+    <UslugaHero
+      naslov={stranica.h1}
+      naglasak={stranica.h1Naglasak}
+      lede={stranica.lede}
+      crumb={stranica.crumb}
+      scena="seo"
+    />
+
+    <Redovi
+      id="lokalni-seo-naslov"
+      naslov="Što uređujem za"
+      naglasak="lokalne pretrage"
+      stavke={lokalniSeo}
+    />
+
+    <Studije
+      lista={projekti}
+      naslov="Odabrani SEO projekti"
+      naglasak="iz Osijeka i okolice"
+      uvod=""
+    />
+
+    <Redovi
+      id="suradnja-naslov"
+      naslov="Kako dogovaramo"
+      naglasak="SEO suradnju"
+      stavke={suradnja}
+    />
+
+    <section class="usluga" aria-labelledby="ponuda-naslov">
+      <div class="section-head">
+        <h2 id="ponuda-naslov">Koliko stoji <em>lokalni SEO?</em></h2>
+        <p>Paket SEO Local namijenjen je obrtima i manjim tvrtkama s jasno određenim područjem rada. <strong>{seoPonuda.cijena}.</strong> {seoPonuda.cijenaNapomena}</p>
+      </div>
+      <p class="about__links">
+        <a href="/seo-optimizacija-cijena/#paketi">Pogledajte SEO pakete i cijene</a>
+        <a href="#kontakt">Pošaljite upit</a>
+      </p>
+    </section>
+
+    <Pitanja lista={pitanja} naglasak="pitanja" />
+    <Kontakt
+      pratiUpit
+      naslov="Recite mi"
+      naglasak="za koje vas usluge kupci traže"
+      uvod="Napišite čime se bavite i gdje radite. Ako imate web ili Google poslovni profil, pošaljite poveznicu. Javit ću vam se da dogovorimo što prvo ima smisla pregledati."
+      tekstGumba="Pošaljite upit"
+    />
+  </main>
+  <Podnozje />
+  <Traka />
+</Osnova>
