@@ -253,6 +253,7 @@ jobs:
           provjeri "naslovnica"        "$(stat_lok /)"                            200
           provjeri "/blog/"            "$(stat_lok /blog/)"                       200
           provjeri "/sitemap.xml"      "$(stat_lok /sitemap.xml)"                 200
+          provjeri "/izrada-web-stranica-osijek/" "$(stat_lok /izrada-web-stranica-osijek/)" 200
           provjeri "/robots.txt"       "$(stat_lok /robots.txt)"                  200
           provjeri "nepostojeća -> 404" "$(stat_lok /ova-stranica-ne-postoji-xyz/)" 404
           provjeri "/api/contact.php"  "$(stat_lok /api/contact.php)"             405
@@ -261,9 +262,6 @@ jobs:
           r="$(lokalno -o /dev/null -w '%{http_code} %{redirect_url}' "$url/o-meni/")"
           case "$r" in "301 "*"/o-nama/") printf '✓ %-34s %s\n' "/o-meni/ -> /o-nama/" "$r" ;;
                        *) printf '✗ %-34s %s\n' "/o-meni/ -> /o-nama/" "$r"; greske=$((greske+1)) ;; esac
-          r="$(lokalno -o /dev/null -w '%{http_code} %{redirect_url}' "$url/izrada-web-stranica-osijek/")"
-          case "$r" in "301 "*"/izrada-web-stranica-cijena/") printf '✓ %-34s %s\n' "osijek -> cijena" "$r" ;;
-                       *) printf '✗ %-34s %s\n' "osijek -> cijena" "$r"; greske=$((greske+1)) ;; esac
 
           # Za usporedbu: isti zahtjev kroz rub. Ako ovdje stigne sg-captcha,
           # potvrđeno je zašto provjera s GitHubova trkača ne vidi stranicu.

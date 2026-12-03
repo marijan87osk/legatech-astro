@@ -19,9 +19,6 @@ ErrorDocument 410 /404.html
   RewriteRule ^seo-optimizacija/?$ https://legatech.hr/seo-optimizacija-cijena/ [R=301,L,NE]
   RewriteRule ^robots-xml-sitemap/?$ - [R=410,L]
 
-  # Stranica /izrada-web-stranica-osijek/ je ukinuta u ovoj verziji weba.
-  RewriteRule ^izrada-web-stranica-osijek/?$ https://legatech.hr/izrada-web-stranica-cijena/ [R=301,L,NE]
-
   # Jedno javno podrijetlo: HTTPS i domena bez www-a, u jednom skoku.
   # Odredište zadovoljava oba uvjeta, pa se pravilo ne može ponavljati.
   RewriteCond %{HTTPS} !=on [OR]

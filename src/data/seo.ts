@@ -70,6 +70,19 @@ export const seo = {
       },
     },
   },
+  "/izrada-web-stranica-osijek/": {
+    "naslov": "Izrada web stranica u Osijeku - Legatech",
+    "opis": "Izrada web stranica za obrte i tvrtke u Osijeku i okolici. Pogledajte projekte Ducija i Rumalu te zatražite ponudu za novi web ili redizajn.",
+    "slika": "izrada-web-stranica-osijek.png",
+    "slikaOpis": "Izrada web stranica u Osijeku - Legatech",
+    "tipStranice": "WebPage",
+    "robots": "index, follow",
+    "putanja": [
+      { "ime": "Naslovnica", "put": "/" },
+      { "ime": "Izrada web stranica u Osijeku", "put": "/izrada-web-stranica-osijek/" },
+    ],
+    "punoSjediste": true,
+  },
   "/izrada-web-trgovina/": {
     "naslov": "Izrada web trgovina - WooCommerce od 1.500 € - Legatech",
     "opis": "Izrada WooCommerce web trgovina s preglednim katalogom, jednostavnom kupnjom, sigurnim plaćanjem i SEO temeljima. Projekti od 1.500 €.",

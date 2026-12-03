@@ -286,9 +286,9 @@ before consent.
 
 ### Orphaned but kept
 
-`Kartice.astro`, `Opseg.astro` and `usluga-stranice.ts` served the deleted
-`/izrada-web-stranica-osijek/` page. Unused components are not bundled, so they cost
-nothing in output and were kept as potentially reusable. Safe to delete if wanted.
+`Kartice.astro` and `Opseg.astro` are unused components from the earlier
+`/izrada-web-stranica-osijek/` page. The current Osijek page uses `usluga-stranice.ts`
+and links to the existing price guide for package comparisons.
 
 ---
 
@@ -338,7 +338,7 @@ generic failure, so "description too short" reaches the visitor.
 - Deploy job: `production` environment, verifies artifact checksums and every SSH setting,
   uploads over verified SSH, installs server-side with a manifest and backup, then smoke-
   tests the release marker, homepage, `/api/contact.php` returning `405` JSON, `/blog/`,
-  `/sitemap.xml`, a real `404`, and the Osijek `301`. **Any failure rolls back.**
+  `/sitemap.xml`, a real `404`, and the Osijek page returning `200` directly. **Any failure rolls back.**
 
 **Smoke tests run on the server, not on the runner.** SiteGround's Anti-Bot answers
 GitHub runner IPs with a CAPTCHA challenge — `HTTP 202`, header `sg-captcha: challenge`,

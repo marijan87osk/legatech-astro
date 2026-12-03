@@ -1,0 +1,66 @@
+---
+import Osnova from "../layouts/Osnova.astro";
+import Zaglavlje from "../components/Zaglavlje.astro";
+import UslugaHero from "../components/UslugaHero.astro";
+import Studije from "../components/Studije.astro";
+import Redovi from "../components/Redovi.astro";
+import Pitanja from "../components/Pitanja.astro";
+import Kontakt from "../components/Kontakt.astro";
+import Podnozje from "../components/Podnozje.astro";
+import Traka from "../components/Traka.astro";
+import { studije } from "../data/studije-slucaja";
+import { stranica, suradnja, pitanjaUsluge } from "../data/usluga-stranice";
+
+const lokalniProjekti = studije
+  .filter((projekt) => ["ducija", "rumalu"].includes(projekt.slug))
+  .map((projekt) => ({
+    ...projekt.kartica,
+    klijent: projekt.klijent,
+    oznaka: projekt.djelatnost,
+    scena: projekt.scena,
+    veza: `/projekti/${projekt.slug}/`,
+  }));
+---
+<Osnova>
+  <Zaglavlje />
+  <main id="sadrzaj">
+    <UslugaHero
+      naslov={stranica.h1}
+      naglasak={stranica.h1Naglasak}
+      lede={stranica.lede}
+      crumb={stranica.crumb}
+      scena="stranice"
+    />
+
+    <Studije
+      lista={lokalniProjekti}
+      naslov="Web projekti"
+      naglasak="iz Osijeka i okolice"
+      uvod="Ducija je trebao prvu stranicu za najam šatora, a Rumalu je već imao web koji je trebalo preurediti. Pogledajte što je napravljeno u oba projekta."
+    />
+
+    <Redovi
+      id="suradnja-naslov"
+      naslov="Kako dogovaramo"
+      naglasak="vaš web"
+      uvod="Od prvog razgovora do objave radite izravno sa mnom. Ako već imate stranicu, pošaljite mi adresu da vidim što vrijedi zadržati."
+      stavke={suradnja}
+    />
+
+    <section class="usluga" aria-labelledby="ponuda-naslov">
+      <div class="section-head">
+        <h2 id="ponuda-naslov">Ponuda za <em>vaš projekt</em></h2>
+        <p>Izrada poslovne web stranice kreće od 500 €. Pošaljite mi naziv poslovanja, što nudite i što kupac treba moći napraviti na webu. Na temelju toga predložit ću opseg izrade.</p>
+      </div>
+      <p class="about__links">
+        <a href="/izrada-web-stranica-cijena/#paketi">Pogledajte cijene i pakete izrade web stranica</a>
+        <a href="#kontakt">Pošaljite upit</a>
+      </p>
+    </section>
+
+    <Pitanja lista={pitanjaUsluge} />
+    <Kontakt pratiUpit />
+  </main>
+  <Podnozje />
+  <Traka />
+</Osnova>
