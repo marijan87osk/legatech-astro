@@ -14,7 +14,7 @@ import { obrazac, paketi, usluge, budzeti } from "../data/kontakt";
 
     <p class="term__cmd mono" aria-hidden="true"><span class="term__dollar">$</span> novi-upit<span class="caret"></span></p>
 
-    <form class="form" action="/api/contact.php" method="post" novalidate data-form aria-label="Obrazac za upit">
+    <form class="form" action="/api/contact.php" method="post" novalidate data-form data-ga4-lead aria-label="Obrazac za upit">
       <div class="prompt">
         <label class="mono" for="paket"><span class="q q--soft" aria-hidden="true">?</span> paket <span class="opt">(nije obavezno)</span></label>
         <select id="paket" name="paket">
