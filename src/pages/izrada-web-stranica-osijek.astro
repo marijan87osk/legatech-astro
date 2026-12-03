@@ -9,17 +9,17 @@ import Kontakt from "../components/Kontakt.astro";
 import Podnozje from "../components/Podnozje.astro";
 import Traka from "../components/Traka.astro";
 import { studije } from "../data/studije-slucaja";
-import { stranica, suradnja, pitanjaUsluge } from "../data/usluga-stranice";
+import { stranica, primjeriProjekata, suradnja, pitanjaUsluge } from "../data/usluga-stranice";
 
-const lokalniProjekti = studije
-  .filter((projekt) => ["ducija", "rumalu"].includes(projekt.slug))
-  .map((projekt) => ({
-    ...projekt.kartica,
-    klijent: projekt.klijent,
+const lokalniProjekti = primjeriProjekata.flatMap(({ slug, ...sazetak }) => {
+  const projekt = studije.find((studija) => studija.slug === slug);
+  return projekt ? [{
+    sazetak,
     oznaka: projekt.djelatnost,
     scena: projekt.scena,
-    veza: `/projekti/${projekt.slug}/`,
-  }));
+    veza: `/projekti/${slug}/`,
+  }] : [];
+});
 ---
 <Osnova>
   <Zaglavlje />
@@ -34,32 +34,37 @@ const lokalniProjekti = studije
 
     <Studije
       lista={lokalniProjekti}
-      naslov="Web projekti"
+      naslov="Odabrani web projekti"
       naglasak="iz Osijeka i okolice"
-      uvod="Ducija je trebao prvu stranicu za najam šatora, a Rumalu je već imao web koji je trebalo preurediti. Pogledajte što je napravljeno u oba projekta."
+      uvod=""
     />
 
     <Redovi
       id="suradnja-naslov"
       naslov="Kako dogovaramo"
       naglasak="vaš web"
-      uvod="Od prvog razgovora do objave radite izravno sa mnom. Ako već imate stranicu, pošaljite mi adresu da vidim što vrijedi zadržati."
       stavke={suradnja}
     />
 
     <section class="usluga" aria-labelledby="ponuda-naslov">
       <div class="section-head">
-        <h2 id="ponuda-naslov">Ponuda za <em>vaš projekt</em></h2>
-        <p>Izrada poslovne web stranice kreće od 500 €. Pošaljite mi naziv poslovanja, što nudite i što kupac treba moći napraviti na webu. Na temelju toga predložit ću opseg izrade.</p>
+        <h2 id="ponuda-naslov">Koliko košta <em>izrada?</em></h2>
+        <p>Izrada poslovne web stranice kreće od <strong>500 €</strong>. Konačna cijena ovisi o broju podstranica, pripremi sadržaja i funkcijama koje trebate. Ako još niste sigurni koliko vam stranica treba, recite mi što nudite i što kupac treba moći napraviti na webu. Na temelju toga predložit ću opseg.</p>
       </div>
       <p class="about__links">
-        <a href="/izrada-web-stranica-cijena/#paketi">Pogledajte cijene i pakete izrade web stranica</a>
+        <a href="/izrada-web-stranica-cijena/#paketi">Pogledajte cijene i pakete</a>
         <a href="#kontakt">Pošaljite upit</a>
       </p>
     </section>
 
-    <Pitanja lista={pitanjaUsluge} />
-    <Kontakt pratiUpit />
+    <Pitanja lista={pitanjaUsluge} naglasak="pitanja" />
+    <Kontakt
+      pratiUpit
+      naslov="Recite mi"
+      naglasak="što vam treba od weba"
+      uvod="Dovoljno je nekoliko rečenica o tome čime se bavite i što želite da kupac može napraviti na stranici. Ako već imate web, dodajte poveznicu. Pročitat ću upit i javiti vam se da dogovorimo sljedeći korak."
+      tekstGumba="Pošaljite upit"
+    />
   </main>
   <Podnozje />
   <Traka />

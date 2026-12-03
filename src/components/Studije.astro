@@ -23,12 +23,22 @@ const {
         </figure>
         <div class="studija__body">
           <p class="studija__oznaka mono">// {s.oznaka}</p>
-          <h3>{s.veza ? <a class="tile__link" href={s.veza}>{s.klijent} <Ikona naziv="strelica-desno" malo /></a> : s.klijent}</h3>
-          <dl class="studija__dl">
-            <dt class="mono">problem</dt><dd>{s.problem}</dd>
-            <dt class="mono">rješenje</dt><dd>{s.rjesenje}</dd>
-            <dt class="mono">potvrđen ishod</dt><dd><b>{s.ishod}</b> {s.ishodOpis}</dd>
-          </dl>
+          {s.sazetak ? (
+            <>
+              <h3>{s.sazetak.naslov}</h3>
+              <p>{s.sazetak.opis}</p>
+              <p><a class="tile__link" href={s.veza}>{s.sazetak.tekstVeze} <Ikona naziv="strelica-desno" malo /></a></p>
+            </>
+          ) : (
+            <>
+              <h3>{s.veza ? <a class="tile__link" href={s.veza}>{s.klijent} <Ikona naziv="strelica-desno" malo /></a> : s.klijent}</h3>
+              <dl class="studija__dl">
+                <dt class="mono">problem</dt><dd>{s.problem}</dd>
+                <dt class="mono">rješenje</dt><dd>{s.rjesenje}</dd>
+                <dt class="mono">potvrđen ishod</dt><dd><b>{s.ishod}</b> {s.ishodOpis}</dd>
+              </dl>
+            </>
+          )}
         </div>
       </article>
     ))}

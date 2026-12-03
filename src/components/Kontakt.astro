@@ -4,9 +4,19 @@ import Ikona from "./Ikona.astro";
 
 interface Props {
   pratiUpit?: boolean;
+  naslov?: string;
+  naglasak?: string;
+  uvod?: string;
+  tekstGumba?: string;
 }
 
-const { pratiUpit = false } = Astro.props;
+const {
+  pratiUpit = false,
+  naslov = "Recite što trebate.",
+  naglasak = "Ostalo je moj posao.",
+  uvod,
+  tekstGumba,
+} = Astro.props;
 const usluge = [
   { vrijednost: "Izrada web stranica", oznaka: "Nova stranica" },
   { vrijednost: "Izrada web trgovina", oznaka: "Web shop" },
@@ -17,7 +27,8 @@ const usluge = [
 <section class="contact" id="kontakt" aria-labelledby="kontakt-naslov">
   <canvas class="contact__field" data-field aria-hidden="true"></canvas>
   <div class="contact__card" id="upit">
-    <h2 id="kontakt-naslov">Recite što trebate. <em>Ostalo je moj posao.</em></h2>
+    <h2 id="kontakt-naslov">{naslov} <em>{naglasak}</em></h2>
+    {uvod && <p>{uvod}</p>}
     <p class="term__cmd mono" aria-hidden="true"><span class="term__dollar">$</span> novi-upit<span class="caret"></span></p>
     <form class="form" action="/api/contact.php" method="post" novalidate data-form data-form-short data-ga4-lead={pratiUpit ? "" : undefined} aria-label="Obrazac za upit">
       <fieldset class="chips">
@@ -49,7 +60,7 @@ const usluge = [
         <input id="web" name="web" type="text" tabindex="-1" autocomplete="off" />
       </div>
       <div class="form__foot">
-        <button class="pill pill--flare form__submit" type="submit"><span data-label>Pošalji upit</span> <Ikona naziv="posalji" /></button>
+        <button class="pill pill--flare form__submit" type="submit"><span data-label={tekstGumba ?? ""}>{tekstGumba ?? "Pošalji upit"}</span> <Ikona naziv="posalji" /></button>
         <p class="form__alt mono">// ili pišite na <a href={`mailto:${site.kontakt.email}`}>{site.kontakt.email}</a></p>
       </div>
       <p class="form__status mono" role="status" aria-live="polite" data-status></p>

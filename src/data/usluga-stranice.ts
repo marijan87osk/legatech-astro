@@ -10,8 +10,23 @@ export const stranica = {
   h1: "Izrada web stranica",
   h1Naglasak: "u Osijeku",
   lede:
-    "Radim iz Osijeka i izrađujem web stranice za obrte i tvrtke iz okolice. Na stranici jasno pokažemo što nudite, gdje radite i kako vas kupci mogu nazvati ili vam poslati upit.",
+    "Ja sam Marijan. Izrađujem nove web stranice i preuređujem postojeće za obrte i male tvrtke iz Osijeka i okolice. Kad vas netko preporuči, kupac na mobitelu može pogledati što nudite i odmah vam se javiti.",
 };
+
+export const primjeriProjekata = [
+  {
+    slug: "ducija",
+    naslov: "Ducija je trebao prvu stranicu za najam šatora.",
+    opis: "Na webu sam prikazao što se može unajmiti i za koliko gostiju. U upitu kupac može odmah navesti datum proslave, lokaciju i broj gostiju.",
+    tekstVeze: "Pogledajte projekt Ducija",
+  },
+  {
+    slug: "rumalu",
+    naslov: "Rumalu je već imao web za svoj kozmetički salon u Osijeku.",
+    opis: "Prebacio sam ga na WordPress i napravio zasebnu stranicu za svaki tretman. Tako osoba koju zanima određeni tretman može pročitati o njemu i javiti se za termin.",
+    tekstVeze: "Pogledajte projekt Rumalu",
+  },
+];
 
 // Kada stranica stvarno radi posao
 export const trenuci = [
@@ -62,16 +77,16 @@ export const vidljivost = [
 // Kako teče suradnja
 export const suradnja = [
   {
-    naslov: "Prvo razgovaramo o kupcima",
-    opis: "Zanima me što vas ljudi pitaju prije nego zatraže ponudu. Iz toga dogovorimo koje usluge, primjere radova i područje rada staviti na web.",
+    naslov: "Prvo razgovaramo o vašim kupcima.",
+    opis: "Pitam vas što ljudi žele znati prije nego što vas nazovu. Iz toga vidimo koje usluge treba objasniti i koje radove vrijedi pokazati. Ako već imate web, pogledam što se isplati zadržati.",
   },
   {
-    naslov: "Prije izrade dobivate pisanu ponudu",
-    opis: "U ponudi piše koje stranice izrađujem, što mi trebate poslati, koliko izrada stoji i do kada će biti gotova.",
+    naslov: "Prije izrade šaljem vam pisanu ponudu.",
+    opis: "U njoj piše koje stranice izrađujem, što mi trebate poslati, koliko izrada stoji i koji je rok.",
   },
   {
-    naslov: "Pregledavate web prije objave",
-    opis: "Prije objave prolazimo izgled i sadržaj. Provjeravam kako stranica radi na mobitelu i može li se upit uspješno poslati.",
+    naslov: "Prije objave zajedno pregledamo stranicu.",
+    opis: "Vi provjerite jesu li ponuda i podaci točni. Ja provjerim prikaz na mobitelu i isprobam slanje upita.",
   },
 ];
 
@@ -79,21 +94,21 @@ export const pitanjaUsluge = [
   {
     pitanje: "Mogu li se javiti ako još nemam tekstove i fotografije?",
     odgovor:
-      "Da. Za prvi razgovor dovoljan je kratak opis usluga i podatak o tome kome su namijenjene. Ako imate logotip, fotografije ili postojeću stranicu, pošaljite i njih. Pripremu tekstova možemo dogovoriti u ponudi.",
-  },
-  {
-    pitanje: "Kako pripremate web za lokalnu pretragu?",
-    odgovor:
-      "Na stranicama usluga jasno navodim što radite, na kojem području i kako vas kupci mogu dobiti. U dogovorenom opsegu uređujem naslove, opise i tehničke temelje za Google. Kontinuirani SEO i upravljanje Google poslovnim profilom dogovaramo zasebno.",
+      "Da. Za prvi razgovor dovoljan je kratak opis poslovanja. Ako vam treba pomoć s tekstovima, to možemo uključiti u ponudu.",
   },
   {
     pitanje: "Možete li preurediti moj postojeći web?",
     odgovor:
-      "Da. Pregledam postojeće stranice i predložim koji sadržaj i adrese vrijedi zadržati. Ako se neka važna adresa mijenja, planiram preusmjeravanje na odgovarajuću novu stranicu.",
+      "Da. Pošaljite mi poveznicu da pogledam što vrijedi zadržati. Ako se neka važna adresa mijenja, planiram preusmjeravanje na odgovarajuću novu stranicu.",
   },
   {
-    pitanje: "Radite li i s poduzetnicima iz okolice Osijeka?",
+    pitanje: "Koliko traje izrada?",
     odgovor:
-      "Da. Radim s obrtima i tvrtkama iz Osijeka, okolice i ostatka Hrvatske. Razgovor i pripremu materijala možemo dogovoriti telefonom ili e-mailom.",
+      "Osnovni paket obično traje dva do četiri tjedna od uplate predujma i dostave dogovorenih materijala. Rok za vaš projekt navodim u ponudi.",
+  },
+  {
+    pitanje: "Kako pripremate stranicu za lokalnu pretragu?",
+    odgovor:
+      "Na stranicama usluga jasno navodim što radite i gdje primate klijente ili izlazite na teren. Uređujem naslove i opise stranica te provjeravam prikaz na mobitelu. Kontinuirani SEO i upravljanje Google poslovnim profilom dogovaramo zasebno.",
   },
 ];

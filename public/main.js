@@ -1445,7 +1445,7 @@
           : "Slanje nije uspjelo. Pokušajte ponovno ili me nazovite ili mi pošaljite poruku na WhatsApp.";
         setStatus(poruka, "error");
       } finally {
-        button.disabled = false; label.textContent = "Pošalji upit";
+        button.disabled = false; label.textContent = label.dataset.label || "Pošalji upit";
       }
     });
     const params = new URLSearchParams(location.search);
