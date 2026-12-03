@@ -1,0 +1,68 @@
+---
+import Osnova from "../layouts/Osnova.astro";
+import Zaglavlje from "../components/Zaglavlje.astro";
+import UslugaHero from "../components/UslugaHero.astro";
+import Redovi from "../components/Redovi.astro";
+import Studije from "../components/Studije.astro";
+import Pitanja from "../components/Pitanja.astro";
+import Kontakt from "../components/Kontakt.astro";
+import Podnozje from "../components/Podnozje.astro";
+import Traka from "../components/Traka.astro";
+import { stranica as ponuda } from "../data/usluga-trgovina";
+import { stranica, trgovina, projekti, suradnja, pitanja } from "../data/usluga-trgovina-osijek";
+---
+<Osnova>
+  <Zaglavlje />
+  <main id="sadrzaj">
+    <UslugaHero
+      naslov={stranica.h1}
+      naglasak={stranica.h1Naglasak}
+      lede={stranica.lede}
+      crumb={stranica.crumb}
+      scena="shop"
+    />
+
+    <Redovi
+      id="trgovina-naslov"
+      naslov="Od izbora proizvoda"
+      naglasak="do isporuke"
+      stavke={trgovina}
+    />
+
+    <Studije
+      lista={projekti}
+      naslov="Redizajn web shopa"
+      naglasak="za KRIÉ"
+      uvod=""
+    />
+
+    <Redovi
+      id="suradnja-naslov"
+      naslov="Kako dogovaramo"
+      naglasak="izvedbu trgovine"
+      stavke={suradnja}
+    />
+
+    <section class="usluga" aria-labelledby="ponuda-naslov">
+      <div class="section-head">
+        <h2 id="ponuda-naslov">Koliko stoji <em>izrada web shopa?</em></h2>
+        <p>Paket Shop Start za manji katalog kreće <strong>{ponuda.cijena.toLowerCase()}</strong>. U ponudi računam opseg prema broju proizvoda, načinu isporuke i sustavima koje trebate povezati.</p>
+      </div>
+      <p class="about__links">
+        <a href="/izrada-web-trgovina/#paketi">Pogledajte pakete i cijene web shopova</a>
+        <a href="#kontakt">Pošaljite upit</a>
+      </p>
+    </section>
+
+    <Pitanja lista={pitanja} naglasak="pitanja" />
+    <Kontakt
+      pratiUpit
+      naslov="Recite mi"
+      naglasak="što želite prodavati"
+      uvod="Napišite što prodajete, koliko proizvoda imate i kako ih planirate isporučiti. Ako već imate shop, dodajte poveznicu. Javit ću vam se da dogovorimo sljedeći korak."
+      tekstGumba="Pošaljite upit"
+    />
+  </main>
+  <Podnozje />
+  <Traka />
+</Osnova>

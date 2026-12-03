@@ -83,6 +83,19 @@ export const seo = {
     ],
     "punoSjediste": true,
   },
+  "/izrada-web-shopa-osijek/": {
+    "naslov": "Izrada web shopa u Osijeku - Legatech",
+    "opis": "Izrada i redizajn WooCommerce trgovina za obrte i tvrtke u Osijeku i okolici. Katalog, plaćanje, dostava i lokalno preuzimanje prema dogovoru.",
+    "slika": "home.png",
+    "slikaOpis": "Legatech - digitalna agencija iz Osijeka",
+    "tipStranice": "WebPage",
+    "robots": "index, follow",
+    "putanja": [
+      { "ime": "Naslovnica", "put": "/" },
+      { "ime": "Izrada web shopa u Osijeku", "put": "/izrada-web-shopa-osijek/" },
+    ],
+    "punoSjediste": true,
+  },
   "/izrada-web-trgovina/": {
     "naslov": "Izrada web trgovina - WooCommerce od 1.500 € - Legatech",
     "opis": "Izrada WooCommerce web trgovina s preglednim katalogom, jednostavnom kupnjom, sigurnim plaćanjem i SEO temeljima. Projekti od 1.500 €.",
