@@ -7,7 +7,10 @@ const put = Astro.url.pathname;
 const tekuca = (href: string) =>
   !href.includes("#") && (href === put || (href !== "/" && put.startsWith(href)));
 
-const usluge = site.navigacija.find((s) => s.pod)?.pod ?? [];
+const usluge = [
+  ...(site.navigacija.find((s) => s.pod)?.pod ?? []),
+  { href: "/izrada-web-stranica-osijek/", tekst: "Izrada web stranica u Osijeku" },
+];
 // Podnožje nosi i odjeljke naslovnice koji više nisu u glavnoj navigaciji.
 const veze = [
   ...site.navigacija.filter((s) => !s.pod),
