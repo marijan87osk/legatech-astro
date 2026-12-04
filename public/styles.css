@@ -957,7 +957,30 @@ a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px
 .hero--dok h1 { max-width: 20ch; }
 
 .dok--clanak { grid-template-columns: minmax(0, 1fr); }
-.clanak__tekst { max-width: 44em; margin-inline: auto; }
+.clanak__tekst { width: 100%; min-width: 0; max-width: 44em; margin-inline: auto; }
+.clanak__tablica {
+  min-width: 0; margin-block: .25rem .5rem; overflow-x: auto;
+  background: var(--cell); border: 1px solid var(--line-strong);
+  border-radius: var(--radius); scrollbar-width: thin;
+}
+.clanak__tablica:focus-visible { outline: 2px solid var(--flare); outline-offset: 3px; }
+.clanak__tablica table { width: 100%; border-collapse: collapse; }
+.clanak__tablica--sira table { min-width: 38rem; }
+.clanak__tablica :is(th, td) {
+  padding: clamp(.65rem, 2vw, .9rem) clamp(.55rem, 2.2vw, 1.1rem);
+  text-align: left; vertical-align: top; overflow-wrap: anywhere;
+}
+.clanak__tablica thead th {
+  background: var(--cell-2); color: var(--fg);
+  border-bottom: 1px solid var(--line-strong);
+  font: 700 .9rem/1.35 var(--mono);
+}
+.clanak__tablica thead th:first-child:nth-last-child(2) { width: 26%; min-width: 5.25rem; }
+.clanak__tablica thead th:first-child:nth-last-child(3),
+.clanak__tablica thead th:first-child:nth-last-child(3) + th { min-width: 5rem; }
+.clanak__tablica tbody td { border-bottom: 1px solid var(--line); font-size: .96rem; line-height: 1.5; }
+.clanak__tablica tbody td:first-child { color: var(--fg); font-weight: 500; }
+.clanak__tablica tbody tr:last-child td { border-bottom: 0; }
 
 
 .teme { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.5rem; }

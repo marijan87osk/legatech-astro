@@ -1,6 +1,7 @@
 import { defineConfig } from "astro/config";
 import { remarkCms } from "./tools/remark-cms.mjs";
 import { rehypeBlogLinks } from "./tools/rehype-blog-links.mjs";
+import { rehypeBlogTables } from "./tools/rehype-blog-tables.mjs";
 
 const site = "https://legatech.hr";
 
@@ -13,6 +14,6 @@ export default defineConfig({
   compressHTML: true,
   markdown: {
     remarkPlugins: [remarkCms],
-    rehypePlugins: [[rehypeBlogLinks, { site }]],
+    rehypePlugins: [[rehypeBlogLinks, { site }], rehypeBlogTables],
   },
 });
